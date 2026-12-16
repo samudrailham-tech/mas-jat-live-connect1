@@ -50,7 +50,6 @@
     .stat-num { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; }
     .stat-lbl { font-size: 11.5px; color: #94a3b8; }
 
-    /* Tab Control Chat Overlay */
     .control-panel { background: #0d111a; border: 1px solid #232c40; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
     .theme-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tpill { padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid #334155; background: #161c2b; color: #cbd5e1; cursor: pointer; }
@@ -100,4 +99,263 @@
 
   <main class="main">
     <div class="top-bar">
-      <div
+      <div id="pageTitle" class="page-title">Beranda</div>
+      <div id="statusPill" class="pill-status">DISCONNECTED</div>
+    </div>
+
+    <section id="page-home" class="page active">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Akun TikTok LIVE</h3>
+          <label for="usernameInput">Username TikTok</label>
+          <input id="usernameInput" type="text" placeholder="@username_tiktok" oninput="updateUrl()" />
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn-orange" onclick="doConnect()">Sambungkan</button>
+            <button type="button" class="btn-sec" onclick="doDisconnect()">Putuskan</button>
+          </div>
+          <label for="homeObsUrl">Link Overlay Chat Khusus OBS</label>
+          <input id="homeObsUrl" type="text" readonly />
+          <div class="btn-row">
+            <button type="button" class="btn-sec" onclick="doCopy('homeObsUrl','homeCopyMsg')">Copy URL ke OBS</button>
+            <span id="homeCopyMsg" class="copy-feedback"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cara Pasang</h3>
+          <div class="guide-step"><div class="step-num">1</div><div><b>Sambungkan akun</b> — Masukkan username TikTok yang sedang LIVE lalu klik Sambungkan.</div></div>
+          <div class="guide-step"><div class="step-num">2</div><div><b>Buka Control Chat Overlay</b> — Pilih tema, atur auto-hide/bunyi, lalu copy URL khusus OBS.</div></div>
+          <div class="guide-step"><div class="step-num">3</div><div><b>Tempel di OBS</b> — Buat Browser Source di OBS, paste URL khusus, dan sesuaikan ukuran.</div></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div id="cntChat" class="stat-num">0</div><div class="stat-lbl">Chat</div></div>
+        <div class="stat-box"><div id="cntGift" class="stat-num">0</div><div class="stat-lbl">Gift</div></div>
+        <div class="stat-box"><div id="cntFollow" class="stat-num">0</div><div class="stat-lbl">Follow / Join</div></div>
+        <div class="stat-box"><div id="cntLike" class="stat-num">0</div><div class="stat-lbl">Like</div></div>
+        <div class="stat-box"><div id="cntShare" class="stat-num">0</div><div class="stat-lbl">Share</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Status & Log Koneksi</h3>
+        <div id="statusDetail" style="font-size:13px; color:#cbd5e1; margin-bottom:8px;">Belum ada koneksi TikTok LIVE.</div>
+        <div id="wsState" style="font-size:12px; color:#94a3b8;">WebSocket: menyambungkan...</div>
+      </div>
+    </section>
+
+    <section id="page-control" class="page">
+      <div class="card">
+        <h3>Control Chat Overlay</h3>
+
+        <div class="control-panel">
+          <label>Tema Overlay</label>
+          <div class="theme-pills" id="themePills">
+            <button id="pill-island" type="button" class="tpill active" onclick="pickTheme('island')">ISLAND</button>
+            <button id="pill-whatsapp" type="button" class="tpill" onclick="pickTheme('whatsapp')">WHATSAPP</button>
+            <button id="pill-line" type="button" class="tpill" onclick="pickTheme('line')">LINE</button>
+            <button id="pill-cartoon" type="button" class="tpill" onclick="pickTheme('cartoon')">CARTOON</button>
+          </div>
+
+          <select id="overlayThemeSelect" onchange="pickTheme(this.value)">
+            <option value="island">iOS Dynamic Island</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="line">LINE</option>
+            <option value="cartoon">Kartun</option>
+          </select>
+
+          <label>Simulasi Trigger Chat</label>
+          <div class="test-grid">
+            <input id="simUserInput" type="text" placeholder="@viewer_keren" value="@viewer_keren" />
+            <input id="simMsgInput" type="text" placeholder="Halo Mas Jat, overlay-nya mantap!" value="Halo Mas Jat, overlay-nya mantap!" />
+          </div>
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn-primary" onclick="triggerSimChat()">Trigger Chat</button>
+            <button type="button" class="btn-danger" onclick="clearStage()">Clear Box</button>
+            <button type="button" class="btn-sec" onclick="doBeep(true)">Tes Bunyi</button>
+          </div>
+
+          <label for="specialObsUrl">URL Khusus OBS Browser Source</label>
+          <input id="specialObsUrl" type="text" readonly />
+          <div class="btn-row">
+            <button type="button" class="btn-orange" onclick="doCopy('specialObsUrl','controlCopyMsg')">Copy URL Khusus OBS</button>
+            <a id="openOverlayTabLink" href="/chat" target="_blank" rel="noopener noreferrer" class="btn-sec">Buka Preview Overlay</a>
+            <span id="controlCopyMsg" class="copy-feedback"></span>
+          </div>
+
+          <div class="chat-controls">
+            <div>
+              <label for="hideSecInput">Auto Hide (detik)</label>
+              <input id="hideSecInput" type="number" min="2" max="60" value="8" style="margin-bottom:0;" oninput="updateUrl()" />
+            </div>
+            <div style="padding-top:14px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#e2e8f0;"><input id="autoHideChk" type="checkbox" checked style="width:auto;margin:0;" onchange="updateUrl()" /> Auto Hide</label>
+            </div>
+            <div style="padding-top:14px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#e2e8f0;"><input id="soundChk" type="checkbox" style="width:auto;margin:0;" onchange="updateUrl()" /> Bunyi Notif</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="userStage" class="per-user-stage theme-island">
+          <div class="empty-stage">Klik "Trigger Chat" untuk menguji preview atau tunggu chat TikTok LIVE masuk.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    var curTheme = "island", ws = null, reTimer = null, hTimer = null, rTimer = null, actx = null;
+    var cnt = { chat: 0, gift: 0, follow: 0, like: 0, share: 0 };
+    var THEMES = ["island", "whatsapp", "line", "cartoon"];
+
+    function goPage(p) {
+      var names = { home: "Beranda", control: "Control Chat Overlay" };
+      ["home", "control"].forEach(function(k) {
+        document.getElementById("nav-" + k).classList.toggle("active", k === p);
+        document.getElementById("page-" + k).classList.toggle("active", k === p);
+      });
+      document.getElementById("pageTitle").textContent = names[p] || "Beranda";
+    }
+
+    function updateUrl() {
+      var u = (document.getElementById("usernameInput").value || "").replace(/^@/, "").trim();
+      var sec = Math.max(2, Math.min(60, parseInt(document.getElementById("hideSecInput").value || "8", 10) || 8));
+      var url = new URL("/chat", location.origin);
+      if (u) url.searchParams.set("user", u);
+      url.searchParams.set("theme", curTheme);
+      url.searchParams.set("hide", String(sec));
+      url.searchParams.set("autohide", document.getElementById("autoHideChk").checked ? "1" : "0");
+      url.searchParams.set("sound", document.getElementById("soundChk").checked ? "1" : "0");
+      var full = url.toString();
+      document.getElementById("homeObsUrl").value = full;
+      document.getElementById("specialObsUrl").value = full;
+      document.getElementById("openOverlayTabLink").href = full;
+      document.getElementById("overlayThemeSelect").value = curTheme;
+
+      var stage = document.getElementById("userStage");
+      THEMES.forEach(function(t) {
+        var pill = document.getElementById("pill-" + t);
+        if (pill) pill.classList.toggle("active", t === curTheme);
+        stage.classList.remove("theme-" + t);
+      });
+      stage.classList.add("theme-" + curTheme);
+    }
+
+    function pickTheme(t) {
+      if (THEMES.indexOf(t) !== -1) {
+        curTheme = t;
+        updateUrl();
+      }
+    }
+
+    function doCopy(inputId, msgId) {
+      updateUrl();
+      var el = document.getElementById(inputId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(function() {});
+      }
+      el.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      var m = document.getElementById(msgId);
+      m.textContent = "URL tersalin!";
+      setTimeout(function() { m.textContent = ""; }, 1600);
+    }
+
+    function doBeep(force) {
+      if (!force && !document.getElementById("soundChk").checked) return;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!actx && AC) actx = new AC();
+        if (actx && actx.state === "suspended") actx.resume();
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = 820;
+        g.gain.value = 0.08;
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function clearStage() {
+      clearTimeout(hTimer); clearTimeout(rTimer);
+      document.getElementById("userStage").innerHTML = '<div class="empty-stage">Box dibersihkan. Klik "Trigger Chat" atau tunggu chat TikTok LIVE masuk.</div>';
+    }
+
+    function showChat(user, msg, avaUrl) {
+      var name = (user || "unknown_user").replace(/^@/, "").trim() || "unknown_user";
+      var stage = document.getElementById("userStage");
+      clearTimeout(hTimer); clearTimeout(rTimer);
+      stage.innerHTML = '<div class="single-chat-box"><div class="chat-head-bar"><div class="user-identity"><div id="liveAva" class="avatar-box"></div><span class="username-label">@' + name.replace(/</g, "&lt;") + '</span></div><div class="head-right"><span id="liveTimer" class="u-timer"></span><span class="tt-badge">TikTok</span></div></div><div id="liveMsg" class="u-msg"></div></div>';
+      document.getElementById("liveMsg").textContent = msg || "";
+      var ava = document.getElementById("liveAva");
+      if (avaUrl && /^https?:\/\//i.test(avaUrl)) {
+        var im = document.createElement("img");
+        im.src = avaUrl; im.alt = name;
+        im.onerror = function() { ava.textContent = name[0].toUpperCase(); };
+        ava.appendChild(im);
+      } else {
+        ava.textContent = name[0].toUpperCase();
+      }
+      if (document.getElementById("autoHideChk").checked) {
+        var sec = Math.max(2, Math.min(60, parseInt(document.getElementById("hideSecInput").value || "8", 10) || 8));
+        document.getElementById("liveTimer").textContent = sec + "s";
+        hTimer = setTimeout(function() { clearStage(); }, sec * 1000);
+      } else {
+        document.getElementById("liveTimer").textContent = "Stay";
+      }
+      doBeep(false);
+    }
+
+    function triggerSimChat() {
+      var u = document.getElementById("simUserInput").value || "@viewer_keren";
+      var m = document.getElementById("simMsgInput").value || "Halo Mas Jat!";
+      showChat(u, m, "");
+    }
+
+    function refreshStats() {
+      document.getElementById("cntChat").textContent = cnt.chat;
+      document.getElementById("cntGift").textContent = cnt.gift;
+      document.getElementById("cntFollow").textContent = cnt.follow;
+      document.getElementById("cntLike").textContent = cnt.like;
+      document.getElementById("cntShare").textContent = cnt.share;
+    }
+
+    function doConnect() {
+      updateUrl(); doBeep(true);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "connect", username: document.getElementById("usernameInput").value.trim() }));
+      }
+    }
+
+    function doDisconnect() {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ action: "disconnect" }));
+    }
+
+    function startWs() {
+      var proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(proto + "//" + location.host);
+      ws.onopen = function() { document.getElementById("wsState").textContent = "WebSocket: terhubung"; };
+      ws.onclose = function() {
+        document.getElementById("wsState").textContent = "WebSocket: terputus, menyambung ulang...";
+        clearTimeout(reTimer); reTimer = setTimeout(startWs, 2000);
+      };
+      ws.onmessage = function(e) {
+        var d = JSON.parse(e.data);
+        if (d.type === "status") {
+          document.getElementById("statusPill").textContent = (d.status || "DISCONNECTED").toUpperCase();
+          document.getElementById("statusDetail").textContent = d.message || "";
+        } else if (d.type === "event") {
+          if (d.event === "chat") { cnt.chat++; refreshStats(); showChat(d.username, d.comment, d.avatarUrl); }
+          else if (d.event === "gift") { cnt.gift += d.repeatCount || 1; refreshStats(); }
+          else if (d.event === "like") { cnt.like += d.likeCount || 1; refreshStats(); }
+          else if (d.event === "follow_or_join") { cnt.follow++; refreshStats(); }
+          else if (d.event === "social") { cnt.share++; refreshStats(); }
+        }
+      };
+    }
+
+    updateUrl();
+    startWs();
+  </script>
+</body>
+</html>
