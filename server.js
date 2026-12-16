@@ -4,11 +4,11 @@ const express = require("express");
 const { WebSocketServer } = require("ws");
 const tiktokLib = require("tiktok-live-connector");
 
-// Mendukung tiktok-live-connector v2+ (TikTokLiveConnection) dan v1 (WebcastPushConnection)
 const TikTokConnectionClass =
   tiktokLib.TikTokLiveConnection ||
   tiktokLib.WebcastPushConnection ||
-  (tiktokLib.default && (tiktokLib.default.TikTokLiveConnection || tiktokLib.default.WebcastPushConnection));
+  (tiktokLib.default &&
+    (tiktokLib.default.TikTokLiveConnection || tiktokLib.default.WebcastPushConnection));
 
 const app = express();
 const server = http.createServer(app);
@@ -20,8 +20,13 @@ const PROXY_URL = (process.env.PROXY_URL || "").trim();
 
 app.use(express.static(path.join(__dirname, "public")));
 
+app.get("/chat", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "chat.html"));
+});
+
 let tiktokConnection = null;
 let activeUsername = "";
+let recentChats = [];
 let currentStatus = {
   type: "status",
   status: "disconnected",
@@ -46,6 +51,13 @@ function setStatusPayload(status, message, username = activeUsername) {
     message
   };
   broadcast(currentStatus);
+}
+
+function pushRecentChat(item) {
+  recentChats.push(item);
+  if (recentChats.length > 30) {
+    recentChats.shift();
+  }
 }
 
 process.on("uncaughtException", (err) => {
@@ -94,8 +106,13 @@ async function connectToTikTok(rawUsername) {
     return;
   }
 
+  if (tiktokConnection && activeUsername === username && currentStatus.status === "connected") {
+    return;
+  }
+
   await cleanupConnection();
   activeUsername = username;
+  recentChats = [];
 
   console.log(`[CONNECT] Menghubungkan ke @${username}...`);
   setStatusPayload("connecting", `Menghubungkan ke @${username}...`, username);
@@ -144,52 +161,14 @@ async function connectToTikTok(rawUsername) {
 
   conn.on("chat", (data) => {
     const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
-    broadcast({
+    const chatPayload = {
       type: "event",
       event: "chat",
       username: user,
-      comment: data.comment
-    });
-  });
-
-  conn.on("gift", (data) => {
-    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
-    broadcast({
-      type: "event",
-      event: "gift",
-      username: user,
-      giftName: data.giftName || (data.giftDetails && data.giftDetails.giftName) || "Gift",
-      repeatCount: data.repeatCount || 1
-    });
-  });
-
-  conn.on("like", (data) => {
-    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
-    broadcast({
-      type: "event",
-      event: "like",
-      username: user,
-      likeCount: data.likeCount || 1
-    });
-  });
-
-  conn.on("member", (data) => {
-    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
-    broadcast({
-      type: "event",
-      event: "follow_or_join",
-      username: user
-    });
-  });
-
-  conn.on("social", (data) => {
-    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
-    broadcast({
-      type: "event",
-      event: "social",
-      displayType: data.displayType,
-      username: user
-    });
+      comment: data.comment || ""
+    };
+    pushRecentChat(chatPayload);
+    broadcast(chatPayload);
   });
 
   try {
@@ -208,6 +187,12 @@ async function connectToTikTok(rawUsername) {
 wss.on("connection", (ws) => {
   ws.send(JSON.stringify(currentStatus));
 
+  recentChats.forEach((item) => {
+    if (ws.readyState === 1) {
+      ws.send(JSON.stringify(item));
+    }
+  });
+
   ws.on("message", (raw) => {
     try {
       const data = JSON.parse(raw.toString());
@@ -216,6 +201,7 @@ wss.on("connection", (ws) => {
       } else if (data.action === "disconnect") {
         cleanupConnection().then(() => {
           activeUsername = "";
+          recentChats = [];
           setStatusPayload("disconnected", "Koneksi diputus.", "");
         });
       }
