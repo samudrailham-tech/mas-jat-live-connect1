@@ -143,4 +143,195 @@
     .theme-line .bubble-inner {
       background: #06c755;
       color: #ffffff;
-      border-radius
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .theme-line .username { color: #4ade80; }
+    .theme-line .bubble-inner .username { color: #ffffff; }
+    .theme-line .tt-tag {
+      background: #06c755;
+      color: #ffffff;
+    }
+
+    /* Tema 4: Kartun */
+    .theme-cartoon .chat-box {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 3px solid #111827;
+      box-shadow: 5px 5px 0 #111827;
+    }
+    .theme-cartoon .avatar {
+      border: 2.5px solid #111827;
+      box-shadow: 2px 2px 0 #111827;
+    }
+    .theme-cartoon .username { color: #ea580c; font-weight: 900; }
+    .theme-cartoon .tt-tag {
+      background: #fde047;
+      color: #111827;
+      border: 2px solid #111827;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="overlay-stage theme-island"></div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const targetUser = (params.get("user") || "").replace(/^@/, "").trim();
+    const rawTheme = (params.get("theme") || "island").toLowerCase();
+    const allowedThemes = ["island", "whatsapp", "line", "cartoon"];
+    const activeTheme = allowedThemes.includes(rawTheme) ? rawTheme : "island";
+    const hideSec = Math.max(2, Math.min(60, parseInt(params.get("hide") || "8", 10) || 8));
+    const autoHide = params.get("autohide") !== "0";
+    const soundEnabled = params.get("sound") === "1";
+    const showDemo = params.get("demo") !== "0";
+
+    const stage = document.getElementById("stage");
+    stage.classList.remove("theme-island", "theme-whatsapp", "theme-line", "theme-cartoon");
+    stage.classList.add("theme-" + activeTheme);
+
+    const COLORS = ["#38bdf8", "#f472b6", "#4ade80", "#facc15", "#c084fc", "#fb923c"];
+    function pickColor(name) {
+      let n = 0;
+      for (let i = 0; i < name.length; i++) n += name.charCodeAt(i);
+      return COLORS[n % COLORS.length];
+    }
+
+    let audioCtx = null;
+    function beep() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.08);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (_) {}
+    }
+
+    let hideTimer = null;
+    let removeTimer = null;
+    let hasLiveChat = false;
+
+    function renderChat(username, comment, avatarUrl = "", withSound = true) {
+      const cleanName = (username || "unknown_user").replace(/^@/, "").trim() || "unknown_user";
+      const initial = (cleanName[0] || "?").toUpperCase();
+
+      clearTimeout(hideTimer);
+      clearTimeout(removeTimer);
+      stage.innerHTML = "";
+
+      const box = document.createElement("div");
+      box.className = "chat-box";
+
+      const inner = document.createElement("div");
+      inner.className = "bubble-inner";
+
+      const head = document.createElement("div");
+      head.className = "head-row";
+
+      const userWrap = document.createElement("div");
+      userWrap.className = "user-wrap";
+
+      const ava = document.createElement("div");
+      ava.className = "avatar";
+      ava.style.background = pickColor(cleanName);
+
+      if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+        const img = document.createElement("img");
+        img.src = avatarUrl;
+        img.alt = cleanName;
+        img.onerror = () => {
+          ava.innerHTML = "";
+          ava.textContent = initial;
+        };
+        ava.appendChild(img);
+      } else {
+        ava.textContent = initial;
+      }
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "username";
+      nameEl.textContent = `@${cleanName}`;
+
+      userWrap.appendChild(ava);
+      userWrap.appendChild(nameEl);
+
+      const ttTag = document.createElement("span");
+      ttTag.className = "tt-tag";
+      ttTag.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M16.6 5.82A4.33 4.33 0 0 1 14.08 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.38-1.48Z" fill="currentColor"/>' +
+        '</svg><span>TikTok</span>';
+
+      head.appendChild(userWrap);
+      head.appendChild(ttTag);
+
+      const msgEl = document.createElement("div");
+      msgEl.className = "comment";
+      msgEl.textContent = comment || "";
+
+      inner.appendChild(head);
+      inner.appendChild(msgEl);
+      box.appendChild(inner);
+      stage.appendChild(box);
+
+      if (autoHide) {
+        hideTimer = setTimeout(() => {
+          box.classList.add("hiding");
+          removeTimer = setTimeout(() => {
+            if (box.parentNode) box.parentNode.removeChild(box);
+          }, 350);
+        }, hideSec * 1000);
+      }
+
+      if (withSound) beep();
+    }
+
+    if (showDemo) {
+      renderChat(targetUser || "masjat_live", "Preview overlay aktif — siap menampilkan chat LIVE!", "", false);
+    }
+
+    let socket = null;
+    let reconnectTimer = null;
+
+    function connectWs() {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      socket = new WebSocket(`${protocol}//${location.host}`);
+
+      socket.addEventListener("open", () => {
+        if (targetUser) {
+          socket.send(JSON.stringify({ action: "connect", username: targetUser }));
+        }
+      });
+
+      socket.addEventListener("message", (ev) => {
+        const data = JSON.parse(ev.data);
+        if (data.type === "event" && data.event === "chat") {
+          hasLiveChat = true;
+          renderChat(data.username, data.comment, data.avatarUrl || "", true);
+        }
+      });
+
+      socket.addEventListener("close", () => {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connectWs, 2000);
+      });
+    }
+
+    connectWs();
+  </script>
+</body>
+</html>
