@@ -42,6 +42,24 @@ function setStatusPayload(status, message, username = activeUsername) {
   broadcast(currentStatus);
 }
 
+// Cegah proses Node.js crash & memutus WebSocket saat ada error internal library
+process.on("uncaughtException", (err) => {
+  const msg = err && err.message ? err.message : "Uncaught exception";
+  console.error("[UNCAUGHT_EXCEPTION]", msg);
+  setStatusPayload("error", msg, activeUsername);
+});
+
+process.on("unhandledRejection", (reason) => {
+  const msg =
+    reason && reason.message
+      ? reason.message
+      : typeof reason === "string"
+        ? reason
+        : "Unhandled promise rejection";
+  console.error("[UNHANDLED_REJECTION]", msg);
+  setStatusPayload("error", msg, activeUsername);
+});
+
 function withTimeout(promise, ms, label) {
   return Promise.race([
     promise,
