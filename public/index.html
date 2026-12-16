@@ -13,7 +13,6 @@
       display: flex;
     }
 
-    /* Sidebar Kiri */
     .sidebar {
       width: 220px;
       background: #121622;
@@ -23,6 +22,8 @@
       flex-direction: column;
       gap: 6px;
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
     .brand {
       padding: 8px 10px 16px;
@@ -43,6 +44,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      pointer-events: auto;
     }
     .nav-btn:hover { background: #1a2030; color: #fff; }
     .nav-btn.active {
@@ -51,11 +53,12 @@
       color: #fdba74;
     }
 
-    /* Area Konten Utama */
     .main {
       flex: 1;
       padding: 22px;
       max-width: 1120px;
+      position: relative;
+      z-index: 1;
     }
     .page { display: none; }
     .page.active { display: block; }
@@ -87,7 +90,13 @@
     }
     @media (max-width: 860px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid #232a3d; }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid #232a3d;
+      }
       .brand { display: none; }
       .nav-btn { width: auto; white-space: nowrap; }
       .grid-2 { grid-template-columns: 1fr; }
@@ -162,7 +171,6 @@
       flex-shrink: 0;
     }
 
-    /* Bar Statistik Live */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -182,7 +190,6 @@
     .stat-num { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 4px; }
     .stat-lbl { font-size: 11.5px; color: #94a3b8; }
 
-    /* Katalog Tema */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -200,10 +207,11 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      cursor: pointer;
     }
     .theme-card.selected {
       border-color: #fb923c;
-      box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.4);
+      box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.45);
     }
     .theme-preview {
       height: 110px;
@@ -222,7 +230,6 @@
     .theme-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .theme-desc { font-size: 12px; color: #94a3b8; line-height: 1.4; }
 
-    /* Chat Per-User */
     .chat-controls {
       display: flex;
       gap: 12px;
@@ -253,17 +260,28 @@
     .user-card.hiding { opacity: 0; transform: translateY(-6px); }
     .u-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #38bdf8; margin-bottom: 3px; }
     .u-msg { font-size: 14px; word-break: break-word; }
+
+    .per-user-stage.theme-glass .user-card {
+      background: rgba(30, 41, 59, 0.72);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+    .per-user-stage.theme-neon .user-card {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.16);
+    }
+    .per-user-stage.theme-neon .u-top { color: #34d399; }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebarNav">
     <div class="brand">
       <div class="brand-title">MAS JAT LIVE</div>
       <div class="brand-sub">Web Studio & Overlay</div>
     </div>
-    <button class="nav-btn active" data-page="home">Beranda</button>
-    <button class="nav-btn" data-page="themes">Tema</button>
-    <button class="nav-btn" data-page="chat">Chat Per-User</button>
+    <button type="button" class="nav-btn active" data-page="home">Beranda</button>
+    <button type="button" class="nav-btn" data-page="themes">Tema</button>
+    <button type="button" class="nav-btn" data-page="chat">Chat Per-User</button>
   </aside>
 
   <main class="main">
@@ -272,7 +290,6 @@
       <div id="statusPill" class="pill-status">DISCONNECTED</div>
     </div>
 
-    <!-- HALAMAN 1: BERANDA -->
     <section id="page-home" class="page active">
       <div class="grid-2">
         <div class="card">
@@ -324,15 +341,14 @@
       </div>
     </section>
 
-    <!-- HALAMAN 2: PILIH TEMA -->
     <section id="page-themes" class="page">
       <div class="card" style="margin-bottom:14px;">
         <h3>Pilih Tema</h3>
         <p style="font-size:12.5px; color:#94a3b8;">Tema terpilih akan diterapkan ke tampilan chat & link overlay.</p>
       </div>
 
-      <div class="theme-grid">
-        <div id="tcard-clean" class="theme-card selected">
+      <div class="theme-grid" id="themeGrid">
+        <div id="tcard-clean" class="theme-card selected" data-theme="clean">
           <div>
             <div class="theme-preview prev-clean">
               <div class="mini-bubble"><b>@masjat:</b> Halo siap live!</div>
@@ -340,10 +356,10 @@
             <div class="theme-name" style="margin-top:10px;">Clean</div>
             <div class="theme-desc">Versi bersih minimalis, fokus pada keterbacaan chat di layar OBS.</div>
           </div>
-          <button class="btn-primary" type="button" onclick="selectTheme('clean')">Pakai Tema Clean</button>
+          <button class="btn-primary theme-pick-btn" type="button" data-theme="clean">Pakai Tema Clean</button>
         </div>
 
-        <div id="tcard-glass" class="theme-card">
+        <div id="tcard-glass" class="theme-card" data-theme="glass">
           <div>
             <div class="theme-preview prev-glass">
               <div class="mini-bubble"><b>@masjat:</b> Tampilan kaca modern</div>
@@ -351,10 +367,10 @@
             <div class="theme-name" style="margin-top:10px;">Dark Glass</div>
             <div class="theme-desc">Nuansa gelap transparan dengan border halus untuk overlay streaming.</div>
           </div>
-          <button class="btn-sec" type="button" onclick="selectTheme('glass')">Pakai Dark Glass</button>
+          <button class="btn-sec theme-pick-btn" type="button" data-theme="glass">Pakai Dark Glass</button>
         </div>
 
-        <div id="tcard-neon" class="theme-card">
+        <div id="tcard-neon" class="theme-card" data-theme="neon">
           <div>
             <div class="theme-preview prev-neon">
               <div class="mini-bubble"><b>@masjat:</b> Aksen menyala tajam</div>
@@ -362,12 +378,11 @@
             <div class="theme-name" style="margin-top:10px;">Neon Accent</div>
             <div class="theme-desc">Aksen terang kontras tinggi agar mudah terlihat saat live ramai.</div>
           </div>
-          <button class="btn-sec" type="button" onclick="selectTheme('neon')">Pakai Neon Accent</button>
+          <button class="btn-sec theme-pick-btn" type="button" data-theme="neon">Pakai Neon Accent</button>
         </div>
       </div>
     </section>
 
-    <!-- HALAMAN 3: CHAT PER-USER -->
     <section id="page-chat" class="page">
       <div class="card">
         <h3>Chat Per-User (Auto Tampil & Hide + Bunyi)</h3>
@@ -391,13 +406,12 @@
           </div>
         </div>
 
-        <div id="userStage" class="per-user-stage"></div>
+        <div id="userStage" class="per-user-stage theme-clean"></div>
       </div>
     </section>
   </main>
 
   <script>
-    const navBtns = document.querySelectorAll(".nav-btn");
     const pages = {
       home: document.getElementById("page-home"),
       themes: document.getElementById("page-themes"),
@@ -405,21 +419,26 @@
     };
     const pageTitle = document.getElementById("pageTitle");
     const titleMap = { home: "Beranda", themes: "Pilih Tema", chat: "Chat Per-User" };
+    const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
 
-    navBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.page;
-        navBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        Object.values(pages).forEach((p) => p.classList.remove("active"));
-        pages[target].classList.add("active");
-        pageTitle.textContent = titleMap[target] || "Beranda";
-      });
+    function openPage(target) {
+      if (!pages[target]) return;
+      navBtns.forEach((b) => b.classList.toggle("active", b.dataset.page === target));
+      Object.entries(pages).forEach(([key, el]) => el.classList.toggle("active", key === target));
+      pageTitle.textContent = titleMap[target] || "Beranda";
+    }
+
+    document.getElementById("sidebarNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-btn");
+      if (btn && btn.dataset.page) {
+        openPage(btn.dataset.page);
+      }
     });
 
     let currentTheme = "clean";
     const obsUrlInput = document.getElementById("obsUrlInput");
     const usernameInput = document.getElementById("usernameInput");
+    const userStage = document.getElementById("userStage");
 
     function updateObsLink() {
       const cleanUser = usernameInput.value.replace(/^@/, "").trim();
@@ -429,13 +448,29 @@
       obsUrlInput.value = url.toString();
     }
 
-    function selectTheme(themeName) {
+    function applyTheme(themeName) {
+      if (!["clean", "glass", "neon"].includes(themeName)) return;
       currentTheme = themeName;
+
       ["clean", "glass", "neon"].forEach((t) => {
-        document.getElementById("tcard-" + t).classList.toggle("selected", t === themeName);
+        const card = document.getElementById("tcard-" + t);
+        const btn = card.querySelector(".theme-pick-btn");
+        const isSelected = t === themeName;
+        card.classList.toggle("selected", isSelected);
+        btn.className = (isSelected ? "btn-primary" : "btn-sec") + " theme-pick-btn";
       });
+
+      userStage.classList.remove("theme-clean", "theme-glass", "theme-neon");
+      userStage.classList.add("theme-" + themeName);
       updateObsLink();
     }
+
+    document.getElementById("themeGrid").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-theme]");
+      if (target && target.dataset.theme) {
+        applyTheme(target.dataset.theme);
+      }
+    });
 
     usernameInput.addEventListener("input", updateObsLink);
     updateObsLink();
@@ -447,7 +482,6 @@
       } catch (_) {}
     });
 
-    // Statistik
     let counts = { chat: 0, gift: 0, follow: 0, like: 0, share: 0 };
     function renderCounts() {
       document.getElementById("cntChat").textContent = counts.chat;
@@ -457,7 +491,6 @@
       document.getElementById("cntShare").textContent = counts.share;
     }
 
-    // Bunyi Notifikasi
     const soundChk = document.getElementById("soundChk");
     let audioCtx = null;
     function playTone() {
@@ -482,8 +515,6 @@
     }
     document.getElementById("testSoundBtn").addEventListener("click", playTone);
 
-    // Per-User Chat Auto Tampil & Hide
-    const userStage = document.getElementById("userStage");
     const hideSecInput = document.getElementById("hideSecInput");
     const autoHideChk = document.getElementById("autoHideChk");
     const userSlots = new Map();
@@ -536,5 +567,68 @@
       playTone();
     }
 
-    // WebSocket
     const statusPill = document.getElementById("statusPill");
+    const statusDetail = document.getElementById("statusDetail");
+    const wsState = document.getElementById("wsState");
+    let socket = null;
+    let reconnectTimer = null;
+
+    function initSocket() {
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      socket = new WebSocket(`${protocol}//${location.host}`);
+
+      socket.addEventListener("open", () => {
+        wsState.textContent = "WebSocket: terhubung";
+      });
+      socket.addEventListener("close", () => {
+        wsState.textContent = "WebSocket: terputus, menyambung ulang...";
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(initSocket, 2000);
+      });
+      socket.addEventListener("message", (ev) => {
+        const data = JSON.parse(ev.data);
+        if (data.type === "status") {
+          statusPill.textContent = (data.status || "DISCONNECTED").toUpperCase();
+          statusDetail.textContent = data.message || "";
+        } else if (data.type === "event") {
+          if (data.event === "chat") {
+            counts.chat += 1;
+            renderCounts();
+            upsertUserChat(data.username, data.comment);
+          } else if (data.event === "gift") {
+            counts.gift += data.repeatCount || 1;
+            renderCounts();
+          } else if (data.event === "like") {
+            counts.like += data.likeCount || 1;
+            renderCounts();
+          } else if (data.event === "follow_or_join") {
+            counts.follow += 1;
+            renderCounts();
+          } else if (data.event === "social") {
+            counts.share += 1;
+            renderCounts();
+          }
+        }
+      });
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", () => {
+      updateObsLink();
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+      }
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ action: "connect", username: usernameInput.value.trim() }));
+      }
+    });
+
+    document.getElementById("disconnectBtn").addEventListener("click", () => {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ action: "disconnect" }));
+      }
+    });
+
+    initSocket();
+  </script>
+</body>
+</html>
