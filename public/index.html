@@ -237,4 +237,140 @@
     function goPage(p) {
       var names = { home: "Beranda", themes: "Tema", overlay: "Chat Overlay" };
       ["home", "themes", "overlay"].forEach(function(k) {
-        document.get
+        document.getElementById("nav-" + k).classList.toggle("active", k === p);
+        document.getElementById("page-" + k).classList.toggle("active", k === p);
+      });
+      document.getElementById("pageTitle").textContent = names[p] || "Beranda";
+    }
+
+    function updateUrl() {
+      var u = (document.getElementById("usernameInput").value || "").replace(/^@/, "").trim();
+      var sec = Math.max(2, Math.min(60, parseInt(document.getElementById("hideSecInput").value || "8", 10) || 8));
+      var url = new URL("/chat", location.origin);
+      if (u) url.searchParams.set("user", u);
+      url.searchParams.set("theme", curTheme);
+      url.searchParams.set("hide", String(sec));
+      url.searchParams.set("autohide", document.getElementById("autoHideChk").checked ? "1" : "0");
+      url.searchParams.set("sound", document.getElementById("soundChk").checked ? "1" : "0");
+      var full = url.toString();
+      document.getElementById("homeObsUrl").value = full;
+      document.getElementById("specialObsUrl").value = full;
+      document.getElementById("openOverlayTabLink").href = full;
+      document.getElementById("overlayThemeSelect").value = curTheme;
+      var stage = document.getElementById("userStage");
+      ["island", "whatsapp", "line", "cartoon"].forEach(function(t) {
+        var card = document.getElementById("tcard-" + t);
+        var btn = card.querySelector(".theme-pick-btn");
+        var on = t === curTheme;
+        card.classList.toggle("selected", on);
+        btn.className = (on ? "btn-primary" : "btn-sec") + " theme-pick-btn";
+        stage.classList.remove("theme-" + t);
+      });
+      stage.classList.add("theme-" + curTheme);
+    }
+
+    function pickTheme(t) {
+      if (["island", "whatsapp", "line", "cartoon"].indexOf(t) !== -1) { curTheme = t; updateUrl(); }
+    }
+
+    function doCopy(inputId, msgId) {
+      updateUrl();
+      var el = document.getElementById(inputId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(function() {});
+      }
+      el.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      var m = document.getElementById(msgId);
+      m.textContent = "URL tersalin!";
+      setTimeout(function() { m.textContent = ""; }, 1600);
+    }
+
+    function doBeep(force) {
+      if (!force && !document.getElementById("soundChk").checked) return;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!actx && AC) actx = new AC();
+        if (actx && actx.state === "suspended") actx.resume();
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = 820;
+        g.gain.value = 0.08;
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function showChat(user, msg, avaUrl) {
+      var name = (user || "unknown_user").replace(/^@/, "").trim() || "unknown_user";
+      var stage = document.getElementById("userStage");
+      clearTimeout(hTimer); clearTimeout(rTimer);
+      stage.innerHTML = '<div class="single-chat-box"><div class="chat-head-bar"><div class="user-identity"><div id="liveAva" class="avatar-box"></div><span class="username-label">@' + name.replace(/</g, "&lt;") + '</span></div><div class="head-right"><span id="liveTimer" class="u-timer"></span><span class="tt-badge">TikTok</span></div></div><div id="liveMsg" class="u-msg"></div></div>';
+      document.getElementById("liveMsg").textContent = msg || "";
+      var ava = document.getElementById("liveAva");
+      if (avaUrl && /^https?:\/\//i.test(avaUrl)) {
+        var im = document.createElement("img");
+        im.src = avaUrl; im.alt = name;
+        im.onerror = function() { ava.textContent = name[0].toUpperCase(); };
+        ava.appendChild(im);
+      } else {
+        ava.textContent = name[0].toUpperCase();
+      }
+      if (document.getElementById("autoHideChk").checked) {
+        var sec = Math.max(2, Math.min(60, parseInt(document.getElementById("hideSecInput").value || "8", 10) || 8));
+        document.getElementById("liveTimer").textContent = sec + "s";
+        hTimer = setTimeout(function() {
+          stage.innerHTML = '<div class="empty-stage">Menunggu 1 chat user terbaru dari TikTok LIVE...</div>';
+        }, sec * 1000);
+      } else {
+        document.getElementById("liveTimer").textContent = "Stay";
+      }
+      doBeep(false);
+    }
+
+    function refreshStats() {
+      document.getElementById("cntChat").textContent = cnt.chat;
+      document.getElementById("cntGift").textContent = cnt.gift;
+      document.getElementById("cntFollow").textContent = cnt.follow;
+      document.getElementById("cntLike").textContent = cnt.like;
+      document.getElementById("cntShare").textContent = cnt.share;
+    }
+
+    function doConnect() {
+      updateUrl(); doBeep(true);
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ action: "connect", username: document.getElementById("usernameInput").value.trim() }));
+      }
+    }
+
+    function doDisconnect() {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ action: "disconnect" }));
+    }
+
+    function startWs() {
+      var proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(proto + "//" + location.host);
+      ws.onopen = function() { document.getElementById("wsState").textContent = "WebSocket: terhubung"; };
+      ws.onclose = function() {
+        document.getElementById("wsState").textContent = "WebSocket: terputus, menyambung ulang...";
+        clearTimeout(reTimer); reTimer = setTimeout(startWs, 2000);
+      };
+      ws.onmessage = function(e) {
+        var d = JSON.parse(e.data);
+        if (d.type === "status") {
+          document.getElementById("statusPill").textContent = (d.status || "DISCONNECTED").toUpperCase();
+          document.getElementById("statusDetail").textContent = d.message || "";
+        } else if (d.type === "event") {
+          if (d.event === "chat") { cnt.chat++; refreshStats(); showChat(d.username, d.comment, d.avatarUrl); }
+          else if (d.event === "gift") { cnt.gift += d.repeatCount || 1; refreshStats(); }
+          else if (d.event === "like") { cnt.like += d.likeCount || 1; refreshStats(); }
+          else if (d.event === "follow_or_join") { cnt.follow++; refreshStats(); }
+          else if (d.event === "social") { cnt.share++; refreshStats(); }
+        }
+      };
+    }
+
+    updateUrl();
+    startWs();
+  </script>
+</body>
+</html>
