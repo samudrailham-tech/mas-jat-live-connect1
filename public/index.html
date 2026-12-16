@@ -433,9 +433,9 @@
       <div class="brand-title">MAS JAT LIVE</div>
       <div class="brand-sub">Web Studio & Overlay</div>
     </div>
-    <button type="button" class="nav-btn active" data-page="home">Beranda</button>
-    <button type="button" class="nav-btn" data-page="themes">Tema</button>
-    <button type="button" class="nav-btn" data-page="overlay">Chat Overlay</button>
+    <button id="nav-home" type="button" class="nav-btn active" onclick="switchTab('home')">Beranda</button>
+    <button id="nav-themes" type="button" class="nav-btn" onclick="switchTab('themes')">Tema</button>
+    <button id="nav-overlay" type="button" class="nav-btn" onclick="switchTab('overlay')">Chat Overlay</button>
   </aside>
 
   <main class="main">
@@ -449,17 +449,17 @@
         <div class="card">
           <h3>Akun TikTok LIVE</h3>
           <label for="usernameInput">Username TikTok</label>
-          <input id="usernameInput" type="text" placeholder="@username_tiktok" />
+          <input id="usernameInput" type="text" placeholder="@username_tiktok" oninput="syncUrlsAndTheme()" />
 
           <div class="btn-row" style="margin-bottom:14px;">
-            <button id="connectBtn" class="btn-primary" type="button">Sambungkan</button>
-            <button id="disconnectBtn" class="btn-sec" type="button">Putuskan</button>
+            <button id="connectBtn" class="btn-primary" type="button" onclick="handleConnect()">Sambungkan</button>
+            <button id="disconnectBtn" class="btn-sec" type="button" onclick="handleDisconnect()">Putuskan</button>
           </div>
 
           <label for="homeObsUrl">Link Overlay Chat Khusus OBS</label>
           <input id="homeObsUrl" type="text" readonly />
           <div class="btn-row">
-            <button id="copyHomeObsBtn" class="btn-sec" type="button">Copy URL ke OBS</button>
+            <button id="copyHomeObsBtn" class="btn-sec" type="button" onclick="handleCopy('home')">Copy URL ke OBS</button>
             <span id="homeCopyMsg" class="copy-feedback"></span>
           </div>
         </div>
@@ -503,7 +503,7 @@
       </div>
 
       <div class="theme-grid" id="themeGrid">
-        <div id="tcard-island" class="theme-card selected" data-theme="island">
+        <div id="tcard-island" class="theme-card selected">
           <div>
             <div class="theme-preview prev-island">
               <div class="mini-bubble"><span class="mini-ava">i</span><b>@user:</b> Dynamic Island</div>
@@ -511,10 +511,10 @@
             <div class="theme-name" style="margin-top:10px;">iOS Dynamic Island</div>
             <div class="theme-desc">Kapsul gelap melengkung dengan gerak masuk halus ala Dynamic Island.</div>
           </div>
-          <button class="btn-primary theme-pick-btn" type="button" data-theme="island">Pakai Dynamic Island</button>
+          <button class="btn-primary theme-pick-btn" type="button" onclick="setTheme('island')">Pakai Dynamic Island</button>
         </div>
 
-        <div id="tcard-whatsapp" class="theme-card" data-theme="whatsapp">
+        <div id="tcard-whatsapp" class="theme-card">
           <div>
             <div class="theme-preview prev-whatsapp">
               <div class="mini-bubble"><span class="mini-ava">W</span><b>@user:</b> Halo kak!</div>
@@ -522,10 +522,10 @@
             <div class="theme-name" style="margin-top:10px;">WhatsApp</div>
             <div class="theme-desc">Bubble chat hijau muda bergaya pesan WhatsApp yang jelas dibaca.</div>
           </div>
-          <button class="btn-sec theme-pick-btn" type="button" data-theme="whatsapp">Pakai Tema WhatsApp</button>
+          <button class="btn-sec theme-pick-btn" type="button" onclick="setTheme('whatsapp')">Pakai Tema WhatsApp</button>
         </div>
 
-        <div id="tcard-line" class="theme-card" data-theme="line">
+        <div id="tcard-line" class="theme-card">
           <div>
             <div class="theme-preview prev-line">
               <div class="mini-bubble"><span class="mini-ava">L</span><b>@user:</b> Keren banget!</div>
@@ -533,10 +533,10 @@
             <div class="theme-name" style="margin-top:10px;">LINE</div>
             <div class="theme-desc">Bubble hijau LINE cerah dengan aksen tegas untuk overlay OBS.</div>
           </div>
-          <button class="btn-sec theme-pick-btn" type="button" data-theme="line">Pakai Tema LINE</button>
+          <button class="btn-sec theme-pick-btn" type="button" onclick="setTheme('line')">Pakai Tema LINE</button>
         </div>
 
-        <div id="tcard-cartoon" class="theme-card" data-theme="cartoon">
+        <div id="tcard-cartoon" class="theme-card">
           <div>
             <div class="theme-preview prev-cartoon">
               <div class="mini-bubble"><span class="mini-ava">K</span><b>@user:</b> Gaya kartun!</div>
@@ -544,7 +544,7 @@
             <div class="theme-name" style="margin-top:10px;">Kartun</div>
             <div class="theme-desc">Border tebal hitam dan shadow solid ala komik kartun.</div>
           </div>
-          <button class="btn-sec theme-pick-btn" type="button" data-theme="cartoon">Pakai Tema Kartun</button>
+          <button class="btn-sec theme-pick-btn" type="button" onclick="setTheme('cartoon')">Pakai Tema Kartun</button>
         </div>
       </div>
     </section>
@@ -555,7 +555,7 @@
 
         <div class="overlay-config-box">
           <label for="overlayThemeSelect">Tema Overlay</label>
-          <select id="overlayThemeSelect">
+          <select id="overlayThemeSelect" onchange="setTheme(this.value)">
             <option value="island">iOS Dynamic Island</option>
             <option value="whatsapp">WhatsApp</option>
             <option value="line">LINE</option>
@@ -566,7 +566,7 @@
           <input id="specialObsUrl" type="text" readonly />
 
           <div class="btn-row">
-            <button id="copySpecialObsBtn" class="btn-primary" type="button">Copy URL Khusus OBS</button>
+            <button id="copySpecialObsBtn" class="btn-primary" type="button" onclick="handleCopy('overlay')">Copy URL Khusus OBS</button>
             <a id="openOverlayTabLink" href="/chat" target="_blank" rel="noopener noreferrer" class="btn-sec" style="text-decoration:none;">Buka Preview Overlay</a>
             <span id="overlayCopyMsg" class="copy-feedback"></span>
           </div>
@@ -574,6 +574,153 @@
           <div class="chat-controls">
             <div>
               <label for="hideSecInput">Auto Hide (detik)</label>
-              <input id="hideSecInput" type="number" min="2" max="60" value="8" style="margin-bottom:0;" />
+              <input id="hideSecInput" type="number" min="2" max="60" value="8" style="margin-bottom:0;" oninput="syncUrlsAndTheme()" />
             </div>
-            <div
+            <div style="padding-top:14px;">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#e2e8f0;">
+                <input id="autoHideChk" type="checkbox" checked style="width:auto; margin:0;" onchange="syncUrlsAndTheme()" /> Auto Hide
+              </label>
+            </div>
+            <div style="padding-top:14px;">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#e2e8f0;">
+                <input id="soundChk" type="checkbox" style="width:auto; margin:0;" onchange="syncUrlsAndTheme()" /> Bunyi Notif
+              </label>
+            </div>
+            <div style="padding-top:14px;">
+              <button id="testSoundBtn" class="btn-sec" type="button" onclick="handleTestSound()">Tes Bunyi</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="userStage" class="per-user-stage theme-island">
+          <div class="empty-stage">Menunggu 1 chat user terbaru dari TikTok LIVE...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const THEMES = ["island", "whatsapp", "line", "cartoon"];
+    let currentTheme = "island";
+    let audioCtx = null;
+    let socket = null;
+    let reconnectTimer = null;
+    let hideTimer = null;
+    let delTimer = null;
+    const counts = { chat: 0, gift: 0, follow: 0, like: 0, share: 0 };
+
+    function switchTab(pageKey) {
+      const map = { home: "Beranda", themes: "Tema", overlay: "Chat Overlay" };
+      if (!map[pageKey]) return;
+
+      ["home", "themes", "overlay"].forEach((k) => {
+        const btn = document.getElementById("nav-" + k);
+        const sec = document.getElementById("page-" + k);
+        if (btn) btn.classList.toggle("active", k === pageKey);
+        if (sec) sec.classList.toggle("active", k === pageKey);
+      });
+
+      const titleEl = document.getElementById("pageTitle");
+      if (titleEl) titleEl.textContent = map[pageKey];
+    }
+
+    function buildSpecialOverlayUrl() {
+      const usernameInput = document.getElementById("usernameInput");
+      const hideSecInput = document.getElementById("hideSecInput");
+      const autoHideChk = document.getElementById("autoHideChk");
+      const soundChk = document.getElementById("soundChk");
+
+      const cleanUser = (usernameInput ? usernameInput.value : "").replace(/^@/, "").trim();
+      const sec = Math.max(2, Math.min(60, parseInt(hideSecInput ? hideSecInput.value : "8", 10) || 8));
+      const url = new URL("/chat", location.origin);
+      if (cleanUser) url.searchParams.set("user", cleanUser);
+      url.searchParams.set("theme", currentTheme);
+      url.searchParams.set("hide", String(sec));
+      url.searchParams.set("autohide", autoHideChk && autoHideChk.checked ? "1" : "0");
+      url.searchParams.set("sound", soundChk && soundChk.checked ? "1" : "0");
+      return url.toString();
+    }
+
+    function syncUrlsAndTheme() {
+      const fullUrl = buildSpecialOverlayUrl();
+      const homeObsUrl = document.getElementById("homeObsUrl");
+      const specialObsUrl = document.getElementById("specialObsUrl");
+      const openOverlayTabLink = document.getElementById("openOverlayTabLink");
+      const overlayThemeSelect = document.getElementById("overlayThemeSelect");
+      const userStage = document.getElementById("userStage");
+
+      if (homeObsUrl) homeObsUrl.value = fullUrl;
+      if (specialObsUrl) specialObsUrl.value = fullUrl;
+      if (openOverlayTabLink) openOverlayTabLink.href = fullUrl;
+      if (overlayThemeSelect) overlayThemeSelect.value = currentTheme;
+
+      THEMES.forEach((t) => {
+        const card = document.getElementById("tcard-" + t);
+        const btn = card ? card.querySelector(".theme-pick-btn") : null;
+        const active = t === currentTheme;
+        if (card) card.classList.toggle("selected", active);
+        if (btn) btn.className = (active ? "btn-primary" : "btn-sec") + " theme-pick-btn";
+        if (userStage) userStage.classList.remove("theme-" + t);
+      });
+
+      if (userStage) userStage.classList.add("theme-" + currentTheme);
+    }
+
+    function setTheme(themeKey) {
+      if (!THEMES.includes(themeKey)) return;
+      currentTheme = themeKey;
+      syncUrlsAndTheme();
+    }
+
+    async function handleCopy(source) {
+      syncUrlsAndTheme();
+      const inputEl = source === "home"
+        ? document.getElementById("homeObsUrl")
+        : document.getElementById("specialObsUrl");
+      const msgEl = source === "home"
+        ? document.getElementById("homeCopyMsg")
+        : document.getElementById("overlayCopyMsg");
+      const text = inputEl ? inputEl.value : "";
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        if (inputEl) {
+          inputEl.select();
+          document.execCommand("copy");
+        }
+      }
+
+      if (msgEl) {
+        msgEl.textContent = "URL tersalin!";
+        setTimeout(() => { msgEl.textContent = ""; }, 1600);
+      }
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (_) {}
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone() {
+      const soundChk = document.getElementById("soundChk");
+      if (!soundChk || !soundChk.checked) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.08);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.
