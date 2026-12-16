@@ -803,4 +803,53 @@
       });
       socket.addEventListener("close", () => {
         wsState.textContent = "WebSocket: terputus, menyambung ulang...";
-        clearTimeout(reconnect
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(initSocket, 2000);
+      });
+      socket.addEventListener("message", (ev) => {
+        const data = JSON.parse(ev.data);
+        if (data.type === "status") {
+          statusPill.textContent = (data.status || "DISCONNECTED").toUpperCase();
+          statusDetail.textContent = data.message || "";
+        } else if (data.type === "event") {
+          if (data.event === "chat") {
+            counts.chat += 1;
+            renderCounts();
+            showSingleUserChat(data.username, data.comment, data.avatarUrl || "");
+          } else if (data.event === "gift") {
+            counts.gift += data.repeatCount || 1;
+            renderCounts();
+          } else if (data.event === "like") {
+            counts.like += data.likeCount || 1;
+            renderCounts();
+          } else if (data.event === "follow_or_join") {
+            counts.follow += 1;
+            renderCounts();
+          } else if (data.event === "social") {
+            counts.share += 1;
+            renderCounts();
+          }
+        }
+      });
+    }
+
+    document.getElementById("connectBtn").addEventListener("click", () => {
+      updateObsLink();
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+      }
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ action: "connect", username: usernameInput.value.trim() }));
+      }
+    });
+
+    document.getElementById("disconnectBtn").addEventListener("click", () => {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ action: "disconnect" }));
+      }
+    });
+
+    initSocket();
+  </script>
+</body>
+</html>
