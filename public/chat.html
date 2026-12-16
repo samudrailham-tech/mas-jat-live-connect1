@@ -3,15 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBS Chat Overlay — MAS JAT</title>
+  <title>OBS Chat Overlay — MAS JAT LIVE CONNECT</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Segoe UI", Arial, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
     html, body {
       width: 100%;
       height: 100%;
@@ -19,82 +13,293 @@
       overflow: hidden;
     }
 
-    .chat-list {
+    .overlay-stage {
       width: 100%;
       height: 100%;
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      align-items: center;
+    }
+
+    .chat-box {
+      width: 100%;
+      max-width: 520px;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+      animation: popIn 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .chat-box.hiding {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      margin-bottom: 8px;
     }
-
-    .chat-item {
-      background: rgba(15, 18, 28, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 14px;
-      color: #f8fafc;
-      animation: fadeSlide 0.2s ease-out;
+    .user-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-
-    .chat-user {
-      font-size: 12px;
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #0b0d13;
+      background: #38bdf8;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .username {
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tt-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 3px;
+      flex-shrink: 0;
     }
-
-    .chat-text {
+    .comment {
       font-size: 15px;
-      line-height: 1.35;
+      line-height: 1.4;
       word-break: break-word;
     }
 
-    @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    /* Tema 1: iOS Dynamic Island */
+    .theme-island .chat-box {
+      background: rgba(10, 12, 18, 0.94);
+      color: #f9fafb;
+      border-radius: 26px;
+      padding: 12px 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+    .theme-island .username { color: #f9fafb; }
+    .theme-island .tt-tag {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e5e7eb;
+    }
+
+    /* Tema 2: WhatsApp */
+    .theme-whatsapp .chat-box {
+      background: #efeae2;
+      color: #111b21;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid #d1c7b7;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .theme-whatsapp .bubble-inner {
+      background: #d9fdd3;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
+    }
+    .theme-whatsapp .username { color: #008069; }
+    .theme-whatsapp .tt-tag {
+      background: #00a884;
+      color: #ffffff;
+    }
+
+    /* Tema 3: LINE */
+    .theme-line .chat-box {
+      background: #171c26;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 14px;
+      border: 2px solid #06c755;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .theme-line .bubble-inner {
+      background: #06c755;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .theme-line .username { color: #4ade80; }
+    .theme-line .bubble-inner .username { color: #ffffff; }
+    .theme-line .tt-tag {
+      background: #06c755;
+      color: #ffffff;
+    }
+
+    /* Tema 4: Kartun */
+    .theme-cartoon .chat-box {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 3px solid #111827;
+      box-shadow: 5px 5px 0 #111827;
+    }
+    .theme-cartoon .avatar {
+      border: 2.5px solid #111827;
+      box-shadow: 2px 2px 0 #111827;
+    }
+    .theme-cartoon .username { color: #ea580c; font-weight: 900; }
+    .theme-cartoon .tt-tag {
+      background: #fde047;
+      color: #111827;
+      border: 2px solid #111827;
     }
   </style>
 </head>
 <body>
-  <div id="chatList" class="chat-list"></div>
+  <div id="stage" class="overlay-stage theme-island"></div>
 
   <script>
     const params = new URLSearchParams(location.search);
     const targetUser = (params.get("user") || "").replace(/^@/, "").trim();
-    const limit = Math.max(1, Math.min(30, parseInt(params.get("limit") || "10", 10) || 10));
+    const rawTheme = (params.get("theme") || "island").toLowerCase();
+    const allowedThemes = ["island", "whatsapp", "line", "cartoon"];
+    const activeTheme = allowedThemes.includes(rawTheme) ? rawTheme : "island";
+    const hideSec = Math.max(2, Math.min(60, parseInt(params.get("hide") || "8", 10) || 8));
+    const autoHide = params.get("autohide") !== "0";
+    const soundEnabled = params.get("sound") === "1";
 
-    const chatList = document.getElementById("chatList");
+    const stage = document.getElementById("stage");
+    stage.classList.remove("theme-island", "theme-whatsapp", "theme-line", "theme-cartoon");
+    stage.classList.add("theme-" + activeTheme);
+
+    const COLORS = ["#38bdf8", "#f472b6", "#4ade80", "#facc15", "#c084fc", "#fb923c"];
+    function pickColor(name) {
+      let n = 0;
+      for (let i = 0; i < name.length; i++) n += name.charCodeAt(i);
+      return COLORS[n % COLORS.length];
+    }
+
+    let audioCtx = null;
+    function beep() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(780, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.08);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (_) {}
+    }
+
+    let hideTimer = null;
+    let removeTimer = null;
+
+    function renderChat(username, comment, avatarUrl = "") {
+      const cleanName = (username || "unknown_user").replace(/^@/, "").trim() || "unknown_user";
+      const initial = (cleanName[0] || "?").toUpperCase();
+
+      clearTimeout(hideTimer);
+      clearTimeout(removeTimer);
+      stage.innerHTML = "";
+
+      const box = document.createElement("div");
+      box.className = "chat-box";
+
+      const inner = document.createElement("div");
+      inner.className = "bubble-inner";
+
+      const head = document.createElement("div");
+      head.className = "head-row";
+
+      const userWrap = document.createElement("div");
+      userWrap.className = "user-wrap";
+
+      const ava = document.createElement("div");
+      ava.className = "avatar";
+      ava.style.background = pickColor(cleanName);
+
+      if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
+        const img = document.createElement("img");
+        img.src = avatarUrl;
+        img.alt = cleanName;
+        img.onerror = () => {
+          ava.innerHTML = "";
+          ava.textContent = initial;
+        };
+        ava.appendChild(img);
+      } else {
+        ava.textContent = initial;
+      }
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "username";
+      nameEl.textContent = `@${cleanName}`;
+
+      userWrap.appendChild(ava);
+      userWrap.appendChild(nameEl);
+
+      const ttTag = document.createElement("span");
+      ttTag.className = "tt-tag";
+      ttTag.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none">' +
+        '<path d="M16.6 5.82A4.33 4.33 0 0 1 14.08 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.38-1.48Z" fill="currentColor"/>' +
+        '</svg><span>TikTok</span>';
+
+      head.appendChild(userWrap);
+      head.appendChild(ttTag);
+
+      const msgEl = document.createElement("div");
+      msgEl.className = "comment";
+      msgEl.textContent = comment || "";
+
+      inner.appendChild(head);
+      inner.appendChild(msgEl);
+      box.appendChild(inner);
+      stage.appendChild(box);
+
+      if (autoHide) {
+        hideTimer = setTimeout(() => {
+          box.classList.add("hiding");
+          removeTimer = setTimeout(() => {
+            if (box.parentNode) box.parentNode.removeChild(box);
+          }, 350);
+        }, hideSec * 1000);
+      }
+
+      beep();
+    }
+
     let socket = null;
     let reconnectTimer = null;
-
-    function appendChat(username, comment) {
-      const item = document.createElement("div");
-      item.className = "chat-item";
-
-      const userEl = document.createElement("div");
-      userEl.className = "chat-user";
-      userEl.textContent = `@${username || "viewer"}`;
-
-      const textEl = document.createElement("div");
-      textEl.className = "chat-text";
-      textEl.textContent = comment || "";
-
-      item.appendChild(userEl);
-      item.appendChild(textEl);
-      chatList.appendChild(item);
-
-      while (chatList.children.length > limit) {
-        chatList.removeChild(chatList.firstChild);
-      }
-    }
 
     function connectWs() {
       const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -106,10 +311,10 @@
         }
       });
 
-      socket.addEventListener("message", (event) => {
-        const data = JSON.parse(event.data);
+      socket.addEventListener("message", (ev) => {
+        const data = JSON.parse(ev.data);
         if (data.type === "event" && data.event === "chat") {
-          appendChat(data.username, data.comment);
+          renderChat(data.username, data.comment, data.avatarUrl || "");
         }
       });
 
