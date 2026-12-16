@@ -12,36 +12,23 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// URL overlay chat khusus untuk Browser Source OBS
-app.get("/chat", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "chat.html"));
-});
-
 let tiktokConnection = null;
 let activeUsername = "";
-let recentChats = [];
 
 function broadcast(payload) {
-  const message = JSON.stringify(payload);
+  const msg = JSON.stringify(payload);
   wss.clients.forEach((client) => {
     if (client.readyState === 1) {
-      client.send(message);
+      client.send(msg);
     }
   });
 }
 
-function pushRecentChat(item) {
-  recentChats.push(item);
-  if (recentChats.length > 30) {
-    recentChats.shift();
-  }
-}
-
-function withTimeout(promise, ms, label) {
+function withTimeout(promise, ms) {
   return Promise.race([
     promise,
     new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(`${label} timeout setelah ${ms / 1000} detik.`)), ms)
+      setTimeout(() => reject(new Error(`Timeout ${ms / 1000}s saat menghubungi TikTok.`)), ms)
     )
   ]);
 }
@@ -49,11 +36,7 @@ function withTimeout(promise, ms, label) {
 async function connectToTikTok(rawUsername) {
   const username = (rawUsername || "").replace(/^@/, "").trim();
   if (!username) {
-    broadcast({ type: "status", status: "error", message: "Username TikTok wajib diisi." });
-    return;
-  }
-
-  if (tiktokConnection && activeUsername === username) {
+    broadcast({ type: "status", status: "error", message: "Username wajib diisi." });
     return;
   }
 
@@ -65,131 +48,50 @@ async function connectToTikTok(rawUsername) {
   }
 
   activeUsername = username;
-  recentChats = [];
-  console.log(`[CONNECT] Mencoba menyambungkan ke @${username}...`);
+  console.log(`[TRY] Connect @${username}`);
+  broadcast({ type: "status", status: "connecting", message: `Menghubungkan ke @${username}...` });
 
-  broadcast({
-    type: "status",
-    status: "connecting",
-    username,
-    message: `Menghubungkan ke @${username}...`
-  });
-
-  const connection = new WebcastPushConnection(username, {
-    enableExtendedGiftInfo: true,
+  const conn = new WebcastPushConnection(username, {
     processInitialData: false,
-    requestOptions: {
-      timeout: 12000
-    }
+    requestOptions: { timeout: 10000 }
   });
-  tiktokConnection = connection;
+  tiktokConnection = conn;
 
-  connection.on("connected", (state) => {
-    console.log(`[CONNECTED] @${username} (roomId: ${state.roomId})`);
-    broadcast({
-      type: "status",
-      status: "connected",
-      username,
-      roomId: state.roomId,
-      message: `Terhubung ke LIVE @${username}`
-    });
+  conn.on("connected", (state) => {
+    console.log(`[CONNECTED] @${username} room=${state.roomId}`);
+    broadcast({ type: "status", status: "connected", message: `CONNECTED ke @${username}` });
   });
 
-  connection.on("disconnected", () => {
+  conn.on("disconnected", () => {
     console.log(`[DISCONNECTED] @${username}`);
-    broadcast({
-      type: "status",
-      status: "disconnected",
-      username,
-      message: `Koneksi ke @${username} terputus.`
-    });
+    broadcast({ type: "status", status: "disconnected", message: `DISCONNECTED dari @${username}` });
   });
 
-  connection.on("streamEnd", () => {
-    console.log(`[STREAM END] @${username}`);
-    broadcast({
-      type: "status",
-      status: "disconnected",
-      username,
-      message: `Siaran LIVE @${username} telah berakhir.`
-    });
+  conn.on("streamEnd", () => {
+    console.log(`[STREAM_END] @${username}`);
+    broadcast({ type: "status", status: "disconnected", message: `LIVE @${username} selesai.` });
   });
 
-  connection.on("error", (err) => {
-    const msg = err && err.message ? err.message : "Gagal terhubung ke TikTok LIVE.";
-    console.error(`[ERROR] @${username}:`, msg);
-    broadcast({
-      type: "status",
-      status: "error",
-      username,
-      message: msg
-    });
+  conn.on("error", (err) => {
+    const errMsg = err && err.message ? err.message : "Error koneksi TikTok.";
+    console.error(`[CONN_ERROR] @${username}:`, errMsg);
+    broadcast({ type: "status", status: "error", message: errMsg });
   });
 
-  connection.on("chat", (data) => {
-    const chatPayload = {
-      type: "event",
-      event: "chat",
-      username: data.uniqueId,
-      comment: data.comment
-    };
-    pushRecentChat(chatPayload);
-    broadcast(chatPayload);
-  });
-
-  connection.on("gift", (data) => {
-    broadcast({
-      type: "event",
-      event: "gift",
-      username: data.uniqueId,
-      giftName: data.giftName,
-      repeatCount: data.repeatCount || 1
-    });
-  });
-
-  connection.on("like", (data) => {
-    broadcast({
-      type: "event",
-      event: "like",
-      username: data.uniqueId,
-      likeCount: data.likeCount || 1
-    });
-  });
-
-  connection.on("member", (data) => {
-    broadcast({
-      type: "event",
-      event: "follow_or_join",
-      username: data.uniqueId
-    });
-  });
-
-  connection.on("social", (data) => {
-    broadcast({
-      type: "event",
-      event: "social",
-      displayType: data.displayType,
-      username: data.uniqueId
-    });
+  conn.on("chat", (data) => {
+    broadcast({ type: "event", event: "chat", username: data.uniqueId, comment: data.comment });
   });
 
   try {
-    await withTimeout(connection.connect(), 15000, "Koneksi TikTok LIVE");
+    await withTimeout(conn.connect(), 12000);
   } catch (err) {
-    const msg = err && err.message ? err.message : "Tidak dapat menyambung (pastikan akun sedang LIVE).";
-    console.error(`[CONNECT FAILED] @${username}:`, msg);
+    const errMsg = err && err.message ? err.message : "Gagal connect ke TikTok LIVE.";
+    console.error(`[CONNECT_FAIL] @${username}:`, errMsg);
     try {
-      await connection.disconnect();
+      await conn.disconnect();
     } catch (_) {}
-    if (tiktokConnection === connection) {
-      tiktokConnection = null;
-    }
-    broadcast({
-      type: "status",
-      status: "error",
-      username,
-      message: msg
-    });
+    if (tiktokConnection === conn) tiktokConnection = null;
+    broadcast({ type: "status", status: "error", message: errMsg });
   }
 }
 
@@ -198,39 +100,20 @@ wss.on("connection", (ws) => {
     JSON.stringify({
       type: "status",
       status: tiktokConnection ? "connected" : "disconnected",
-      username: activeUsername,
-      message: tiktokConnection
-        ? `Terhubung ke LIVE @${activeUsername}`
-        : "Belum ada koneksi TikTok LIVE."
+      message: tiktokConnection ? `CONNECTED ke @${activeUsername}` : "Belum ada koneksi TikTok LIVE."
     })
   );
-
-  recentChats.forEach((item) => {
-    if (ws.readyState === 1) {
-      ws.send(JSON.stringify(item));
-    }
-  });
 
   ws.on("message", (raw) => {
     try {
       const data = JSON.parse(raw.toString());
       if (data.action === "connect") {
         connectToTikTok(data.username);
-      } else if (data.action === "disconnect" && tiktokConnection) {
-        tiktokConnection.disconnect();
-        tiktokConnection = null;
-        activeUsername = "";
-        recentChats = [];
-        broadcast({
-          type: "status",
-          status: "disconnected",
-          message: "Koneksi diputus oleh pengguna."
-        });
       }
     } catch (_) {}
   });
 });
 
 server.listen(PORT, () => {
-  console.log(`MAS JAT LIVE CONNECT berjalan di port ${PORT}`);
+  console.log(`Server jalan di port ${PORT}`);
 });
