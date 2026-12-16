@@ -22,8 +22,6 @@
       flex-direction: column;
       gap: 6px;
       flex-shrink: 0;
-      position: relative;
-      z-index: 10;
     }
     .brand {
       padding: 8px 10px 16px;
@@ -44,7 +42,6 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      pointer-events: auto;
     }
     .nav-btn:hover { background: #1a2030; color: #fff; }
     .nav-btn.active {
@@ -56,9 +53,7 @@
     .main {
       flex: 1;
       padding: 22px;
-      max-width: 1120px;
-      position: relative;
-      z-index: 1;
+      max-width: 1140px;
     }
     .page { display: none; }
     .page.active { display: block; }
@@ -122,7 +117,7 @@
       margin-bottom: 12px;
     }
 
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .btn-primary {
       background: #ea580c;
       color: #fff;
@@ -145,6 +140,7 @@
       cursor: pointer;
     }
     .btn-sec:hover { background: #29344b; }
+    .copy-feedback { font-size: 12px; color: #4ade80; font-weight: 600; }
 
     .guide-step {
       display: flex;
@@ -210,72 +206,96 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      cursor: pointer;
     }
     .theme-card.selected {
       border-color: #fb923c;
       box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.45);
     }
     .theme-preview {
-      height: 110px;
-      border-radius: 10px;
+      height: 108px;
+      border-radius: 12px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      gap: 6px;
       font-size: 11.5px;
     }
-    .prev-clean { background: #1e2433; border: 1px solid #334155; color: #f8fafc; }
-    .prev-glass { background: linear-gradient(135deg, #172038, #0f172a); border: 1px solid rgba(148,163,184,0.3); color: #e2e8f0; }
-    .prev-neon { background: #081214; border: 1px solid rgba(52,211,153,0.45); color: #d1fae5; }
+    .prev-island {
+      background: #090b10;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 20px;
+      color: #fff;
+    }
+    .prev-whatsapp {
+      background: #efeae2;
+      color: #111b21;
+      border: 1px solid #cbd5e1;
+    }
+    .prev-whatsapp .mini-bubble {
+      background: #d9fdd3;
+      color: #111b21;
+    }
+    .prev-line {
+      background: #18202c;
+      color: #fff;
+      border: 1px solid #06c755;
+    }
+    .prev-line .mini-bubble {
+      background: #06c755;
+      color: #fff;
+    }
     .prev-cartoon {
       background: #fde047;
-      border: 3px solid #111827;
-      box-shadow: 4px 4px 0 #111827;
+      border: 2.5px solid #111827;
+      box-shadow: 3px 3px 0 #111827;
       color: #111827;
+    }
+    .prev-cartoon .mini-bubble {
+      background: #fff;
+      color: #111827;
+      border: 2px solid #111827;
+      box-shadow: 2px 2px 0 #111827;
     }
     .mini-bubble {
       padding: 6px 8px;
-      border-radius: 8px;
+      border-radius: 9px;
       background: rgba(255,255,255,0.12);
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .prev-cartoon .mini-bubble {
-      background: #ffffff;
-      border: 2px solid #111827;
-      border-radius: 10px;
-      box-shadow: 2px 2px 0 #111827;
-    }
     .mini-ava {
       width: 18px;
       height: 18px;
       border-radius: 999px;
-      background: #fb923c;
-      color: #111827;
+      background: #38bdf8;
+      color: #0b0d13;
       font-weight: 800;
       font-size: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: 1.5px solid #111827;
       flex-shrink: 0;
     }
     .theme-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
     .theme-desc { font-size: 12px; color: #94a3b8; line-height: 1.4; }
 
+    .overlay-config-box {
+      background: #0d111a;
+      border: 1px solid #232c40;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
     .chat-controls {
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 14px;
+      margin-top: 10px;
     }
     .chat-controls > div { min-width: 140px; }
 
-    /* Stage Per-User: Hanya 1 Chat Aktif di Layar */
     .per-user-stage {
       min-height: 220px;
       border-radius: 14px;
@@ -292,14 +312,9 @@
       text-align: center;
     }
 
-    /* Kolom Chat Per-User Tunggal */
     .single-chat-box {
       width: 100%;
-      max-width: 560px;
-      border-radius: 16px;
-      padding: 16px 18px;
-      background: rgba(255,255,255,0.06);
-      border: 1.5px solid rgba(255,255,255,0.18);
+      max-width: 540px;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
     .single-chat-box.hiding {
@@ -312,9 +327,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      margin-bottom: 8px;
     }
     .user-identity {
       display: flex;
@@ -323,8 +336,8 @@
       min-width: 0;
     }
     .avatar-box {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 999px;
       overflow: hidden;
       flex-shrink: 0;
@@ -332,10 +345,9 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 15px;
       color: #0b0d13;
       background: #38bdf8;
-      border: 2px solid rgba(255,255,255,0.3);
     }
     .avatar-box img {
       width: 100%;
@@ -346,7 +358,6 @@
     .username-label {
       font-size: 14px;
       font-weight: 800;
-      color: #38bdf8;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -357,73 +368,62 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .u-timer {
-      font-size: 11.5px;
-      opacity: 0.78;
-      font-weight: 600;
-    }
+    .u-timer { font-size: 11.5px; opacity: 0.78; font-weight: 600; }
     .tt-badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       padding: 4px 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #fff;
       font-size: 11px;
       font-weight: 700;
     }
-    .u-msg {
-      font-size: 15.5px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
+    .u-msg { font-size: 15px; line-height: 1.42; word-break: break-word; }
 
-    /* Tema Glass */
-    .per-user-stage.theme-glass .single-chat-box {
-      background: rgba(30, 41, 59, 0.78);
-      border-color: rgba(148, 163, 184, 0.38);
+    .per-user-stage.theme-island .single-chat-box {
+      background: rgba(10, 12, 18, 0.95);
+      color: #fff;
+      border-radius: 26px;
+      padding: 14px 18px;
+      border: 1.5px solid rgba(255,255,255,0.2);
     }
+    .per-user-stage.theme-island .username-label { color: #fff; }
+    .per-user-stage.theme-island .tt-badge { background: rgba(255,255,255,0.14); color: #fff; }
 
-    /* Tema Neon */
-    .per-user-stage.theme-neon .single-chat-box {
-      background: rgba(16, 185, 129, 0.1);
-      border-color: rgba(52, 211, 153, 0.6);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.18);
+    .per-user-stage.theme-whatsapp { background: #222e35; }
+    .per-user-stage.theme-whatsapp .single-chat-box {
+      background: #d9fdd3;
+      color: #111b21;
+      border-radius: 16px;
+      padding: 14px 16px;
     }
-    .per-user-stage.theme-neon .username-label { color: #34d399; }
+    .per-user-stage.theme-whatsapp .username-label { color: #008069; }
+    .per-user-stage.theme-whatsapp .tt-badge { background: #00a884; color: #fff; }
 
-    /* Tema Kartun */
-    .per-user-stage.theme-cartoon {
-      background: #fef08a;
-      border: 3px solid #111827;
+    .per-user-stage.theme-line .single-chat-box {
+      background: #06c755;
+      color: #fff;
+      border-radius: 18px;
+      padding: 14px 16px;
     }
+    .per-user-stage.theme-line .username-label { color: #fff; }
+    .per-user-stage.theme-line .tt-badge { background: rgba(0,0,0,0.22); color: #fff; }
+
+    .per-user-stage.theme-cartoon { background: #fef08a; border: 3px solid #111827; }
     .per-user-stage.theme-cartoon .single-chat-box {
       background: #ffffff;
       color: #111827;
-      border: 3px solid #111827;
       border-radius: 18px;
+      padding: 14px 16px;
+      border: 3px solid #111827;
       box-shadow: 5px 5px 0 #111827;
     }
-    .per-user-stage.theme-cartoon .chat-head-bar {
-      border-bottom: 2px solid #111827;
-    }
-    .per-user-stage.theme-cartoon .avatar-box {
-      border: 2.5px solid #111827;
-      box-shadow: 2px 2px 0 #111827;
-    }
-    .per-user-stage.theme-cartoon .username-label {
-      color: #ea580c;
-    }
+    .per-user-stage.theme-cartoon .avatar-box { border: 2px solid #111827; }
+    .per-user-stage.theme-cartoon .username-label { color: #ea580c; }
     .per-user-stage.theme-cartoon .tt-badge {
-      background: #111827;
-      color: #ffffff;
-      border-color: #111827;
-    }
-    .per-user-stage.theme-cartoon .u-msg {
+      background: #fde047;
       color: #111827;
-      font-weight: 600;
+      border: 2px solid #111827;
     }
   </style>
 </head>
@@ -435,7 +435,7 @@
     </div>
     <button type="button" class="nav-btn active" data-page="home">Beranda</button>
     <button type="button" class="nav-btn" data-page="themes">Tema</button>
-    <button type="button" class="nav-btn" data-page="chat">Chat Per-User</button>
+    <button type="button" class="nav-btn" data-page="overlay">Chat Overlay</button>
   </aside>
 
   <main class="main">
@@ -456,10 +456,11 @@
             <button id="disconnectBtn" class="btn-sec" type="button">Putuskan</button>
           </div>
 
-          <label for="obsUrlInput">Link Overlay Chat (Copy ke OBS Browser Source)</label>
-          <input id="obsUrlInput" type="text" readonly />
+          <label for="homeObsUrl">Link Overlay Chat Khusus OBS</label>
+          <input id="homeObsUrl" type="text" readonly />
           <div class="btn-row">
-            <button id="copyObsBtn" class="btn-sec" type="button">Salin Link Overlay</button>
+            <button id="copyHomeObsBtn" class="btn-sec" type="button">Copy URL ke OBS</button>
+            <span id="homeCopyMsg" class="copy-feedback"></span>
           </div>
         </div>
 
@@ -471,11 +472,11 @@
           </div>
           <div class="guide-step">
             <div class="step-num">2</div>
-            <div><b>Salin link overlay</b> — Ambil URL overlay lalu pilih tema yang diinginkan di menu Tema.</div>
+            <div><b>Pilih tema & atur overlay</b> — Buka menu Tema atau Chat Overlay lalu copy URL khusus OBS.</div>
           </div>
           <div class="guide-step">
             <div class="step-num">3</div>
-            <div><b>Tempel di OBS</b> — Tambahkan Browser Source di OBS dan tempel link-nya.</div>
+            <div><b>Tempel di OBS</b> — Buat Browser Source di OBS, paste URL khusus, dan atur ukuran layar.</div>
           </div>
         </div>
       </div>
@@ -497,359 +498,82 @@
 
     <section id="page-themes" class="page">
       <div class="card" style="margin-bottom:14px;">
-        <h3>Pilih Tema</h3>
-        <p style="font-size:12.5px; color:#94a3b8;">Tema terpilih akan diterapkan ke tampilan chat & link overlay.</p>
+        <h3>Pilih Tema Chat Overlay</h3>
+        <p style="font-size:12.5px; color:#94a3b8;">Tema terpilih otomatis memperbarui URL overlay khusus OBS dan preview di Chat Overlay.</p>
       </div>
 
       <div class="theme-grid" id="themeGrid">
-        <div id="tcard-clean" class="theme-card selected" data-theme="clean">
+        <div id="tcard-island" class="theme-card selected" data-theme="island">
           <div>
-            <div class="theme-preview prev-clean">
-              <div class="mini-bubble"><span class="mini-ava">M</span><b>@masjat:</b> Halo siap live!</div>
+            <div class="theme-preview prev-island">
+              <div class="mini-bubble"><span class="mini-ava">i</span><b>@user:</b> Dynamic Island</div>
             </div>
-            <div class="theme-name" style="margin-top:10px;">Clean</div>
-            <div class="theme-desc">Versi bersih minimalis, fokus pada keterbacaan chat di layar OBS.</div>
+            <div class="theme-name" style="margin-top:10px;">iOS Dynamic Island</div>
+            <div class="theme-desc">Kapsul gelap melengkung dengan gerak masuk halus ala Dynamic Island.</div>
           </div>
-          <button class="btn-primary theme-pick-btn" type="button" data-theme="clean">Pakai Tema Clean</button>
+          <button class="btn-primary theme-pick-btn" type="button" data-theme="island">Pakai Dynamic Island</button>
         </div>
 
-        <div id="tcard-glass" class="theme-card" data-theme="glass">
+        <div id="tcard-whatsapp" class="theme-card" data-theme="whatsapp">
           <div>
-            <div class="theme-preview prev-glass">
-              <div class="mini-bubble"><span class="mini-ava">M</span><b>@masjat:</b> Tampilan kaca modern</div>
+            <div class="theme-preview prev-whatsapp">
+              <div class="mini-bubble"><span class="mini-ava">W</span><b>@user:</b> Halo kak!</div>
             </div>
-            <div class="theme-name" style="margin-top:10px;">Dark Glass</div>
-            <div class="theme-desc">Nuansa gelap transparan dengan border halus untuk overlay streaming.</div>
+            <div class="theme-name" style="margin-top:10px;">WhatsApp</div>
+            <div class="theme-desc">Bubble chat hijau muda bergaya pesan WhatsApp yang jelas dibaca.</div>
           </div>
-          <button class="btn-sec theme-pick-btn" type="button" data-theme="glass">Pakai Dark Glass</button>
+          <button class="btn-sec theme-pick-btn" type="button" data-theme="whatsapp">Pakai Tema WhatsApp</button>
         </div>
 
-        <div id="tcard-neon" class="theme-card" data-theme="neon">
+        <div id="tcard-line" class="theme-card" data-theme="line">
           <div>
-            <div class="theme-preview prev-neon">
-              <div class="mini-bubble"><span class="mini-ava">M</span><b>@masjat:</b> Aksen menyala tajam</div>
+            <div class="theme-preview prev-line">
+              <div class="mini-bubble"><span class="mini-ava">L</span><b>@user:</b> Keren banget!</div>
             </div>
-            <div class="theme-name" style="margin-top:10px;">Neon Accent</div>
-            <div class="theme-desc">Aksen terang kontras tinggi agar mudah terlihat saat live ramai.</div>
+            <div class="theme-name" style="margin-top:10px;">LINE</div>
+            <div class="theme-desc">Bubble hijau LINE cerah dengan aksen tegas untuk overlay OBS.</div>
           </div>
-          <button class="btn-sec theme-pick-btn" type="button" data-theme="neon">Pakai Neon Accent</button>
+          <button class="btn-sec theme-pick-btn" type="button" data-theme="line">Pakai Tema LINE</button>
         </div>
 
         <div id="tcard-cartoon" class="theme-card" data-theme="cartoon">
           <div>
             <div class="theme-preview prev-cartoon">
-              <div class="mini-bubble"><span class="mini-ava">M</span><b>@masjat:</b> Gaya komik kartun!</div>
+              <div class="mini-bubble"><span class="mini-ava">K</span><b>@user:</b> Gaya kartun!</div>
             </div>
             <div class="theme-name" style="margin-top:10px;">Kartun</div>
-            <div class="theme-desc">Gaya kartun cerah dengan garis tegas, bayangan padat, dan avatar bulat.</div>
+            <div class="theme-desc">Border tebal hitam dan shadow solid ala komik kartun.</div>
           </div>
           <button class="btn-sec theme-pick-btn" type="button" data-theme="cartoon">Pakai Tema Kartun</button>
         </div>
       </div>
     </section>
 
-    <section id="page-chat" class="page">
+    <section id="page-overlay" class="page">
       <div class="card">
-        <h3>Chat Per-User (1 Chat di Layar • Avatar + Username + Logo TikTok)</h3>
-        <div class="chat-controls">
-          <div>
-            <label for="hideSecInput">Auto Hide (detik)</label>
-            <input id="hideSecInput" type="number" min="2" max="60" value="8" style="margin-bottom:0;" />
+        <h3>Chat Overlay — URL Khusus OBS</h3>
+
+        <div class="overlay-config-box">
+          <label for="overlayThemeSelect">Tema Overlay</label>
+          <select id="overlayThemeSelect">
+            <option value="island">iOS Dynamic Island</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="line">LINE</option>
+            <option value="cartoon">Kartun</option>
+          </select>
+
+          <label for="specialObsUrl">URL Khusus OBS Browser Source</label>
+          <input id="specialObsUrl" type="text" readonly />
+
+          <div class="btn-row">
+            <button id="copySpecialObsBtn" class="btn-primary" type="button">Copy URL Khusus OBS</button>
+            <a id="openOverlayTabLink" href="/chat" target="_blank" rel="noopener noreferrer" class="btn-sec" style="text-decoration:none;">Buka Preview Overlay</a>
+            <span id="overlayCopyMsg" class="copy-feedback"></span>
           </div>
-          <div style="padding-top:14px;">
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#e2e8f0;">
-              <input id="autoHideChk" type="checkbox" checked style="width:auto; margin:0;" /> Auto Hide
-            </label>
-          </div>
-          <div style="padding-top:14px;">
-            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#e2e8f0;">
-              <input id="soundChk" type="checkbox" checked style="width:auto; margin:0;" /> Bunyi Notif
-            </label>
-          </div>
-          <div style="padding-top:14px;">
-            <button id="testSoundBtn" class="btn-sec" type="button">Tes Bunyi</button>
-          </div>
-        </div>
 
-        <div id="userStage" class="per-user-stage theme-clean">
-          <div class="empty-stage">Menunggu chat masuk dari TikTok LIVE...</div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const pages = {
-      home: document.getElementById("page-home"),
-      themes: document.getElementById("page-themes"),
-      chat: document.getElementById("page-chat")
-    };
-    const pageTitle = document.getElementById("pageTitle");
-    const titleMap = { home: "Beranda", themes: "Pilih Tema", chat: "Chat Per-User" };
-    const navBtns = Array.from(document.querySelectorAll(".nav-btn"));
-
-    function openPage(target) {
-      if (!pages[target]) return;
-      navBtns.forEach((b) => b.classList.toggle("active", b.dataset.page === target));
-      Object.entries(pages).forEach(([key, el]) => el.classList.toggle("active", key === target));
-      pageTitle.textContent = titleMap[target] || "Beranda";
-    }
-
-    document.getElementById("sidebarNav").addEventListener("click", (e) => {
-      const btn = e.target.closest(".nav-btn");
-      if (btn && btn.dataset.page) {
-        openPage(btn.dataset.page);
-      }
-    });
-
-    const ALL_THEMES = ["clean", "glass", "neon", "cartoon"];
-    let currentTheme = "clean";
-    const obsUrlInput = document.getElementById("obsUrlInput");
-    const usernameInput = document.getElementById("usernameInput");
-    const userStage = document.getElementById("userStage");
-
-    function updateObsLink() {
-      const cleanUser = usernameInput.value.replace(/^@/, "").trim();
-      const url = new URL("/chat", location.origin);
-      if (cleanUser) url.searchParams.set("user", cleanUser);
-      url.searchParams.set("theme", currentTheme);
-      obsUrlInput.value = url.toString();
-    }
-
-    function applyTheme(themeName) {
-      if (!ALL_THEMES.includes(themeName)) return;
-      currentTheme = themeName;
-
-      ALL_THEMES.forEach((t) => {
-        const card = document.getElementById("tcard-" + t);
-        const btn = card.querySelector(".theme-pick-btn");
-        const isSelected = t === themeName;
-        card.classList.toggle("selected", isSelected);
-        btn.className = (isSelected ? "btn-primary" : "btn-sec") + " theme-pick-btn";
-      });
-
-      ALL_THEMES.forEach((t) => userStage.classList.remove("theme-" + t));
-      userStage.classList.add("theme-" + themeName);
-      updateObsLink();
-    }
-
-    document.getElementById("themeGrid").addEventListener("click", (e) => {
-      const target = e.target.closest("[data-theme]");
-      if (target && target.dataset.theme) {
-        applyTheme(target.dataset.theme);
-      }
-    });
-
-    usernameInput.addEventListener("input", updateObsLink);
-    updateObsLink();
-
-    document.getElementById("copyObsBtn").addEventListener("click", async () => {
-      updateObsLink();
-      try {
-        await navigator.clipboard.writeText(obsUrlInput.value);
-      } catch (_) {}
-    });
-
-    let counts = { chat: 0, gift: 0, follow: 0, like: 0, share: 0 };
-    function renderCounts() {
-      document.getElementById("cntChat").textContent = counts.chat;
-      document.getElementById("cntGift").textContent = counts.gift;
-      document.getElementById("cntFollow").textContent = counts.follow;
-      document.getElementById("cntLike").textContent = counts.like;
-      document.getElementById("cntShare").textContent = counts.share;
-    }
-
-    const soundChk = document.getElementById("soundChk");
-    let audioCtx = null;
-    function playTone() {
-      if (!soundChk.checked) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(760, now);
-        osc.frequency.exponentialRampToValueAtTime(1020, now + 0.08);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.17);
-      } catch (_) {}
-    }
-    document.getElementById("testSoundBtn").addEventListener("click", playTone);
-
-    const AVATAR_COLORS = ["#38bdf8", "#f472b6", "#4ade80", "#facc15", "#c084fc", "#fb923c"];
-    function colorFromName(name) {
-      let sum = 0;
-      for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
-      return AVATAR_COLORS[sum % AVATAR_COLORS.length];
-    }
-
-    function createTikTokBadge() {
-      const badge = document.createElement("span");
-      badge.className = "tt-badge";
-      badge.innerHTML =
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-        '<path d="M16.6 5.82A4.33 4.33 0 0 1 14.08 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.38-1.48Z" fill="currentColor"/>' +
-        '</svg><span>TikTok</span>';
-      return badge;
-    }
-
-    const hideSecInput = document.getElementById("hideSecInput");
-    const autoHideChk = document.getElementById("autoHideChk");
-    let hideTimer = null;
-    let delTimer = null;
-
-    function showEmptyStage() {
-      userStage.innerHTML = '<div class="empty-stage">Menunggu chat masuk dari TikTok LIVE...</div>';
-    }
-
-    function showSingleUserChat(username, comment, avatarUrl = "") {
-      const cleanName = (username || "unknown_user").replace(/^@/, "").trim() || "unknown_user";
-      const initial = (cleanName[0] || "?").toUpperCase();
-
-      clearTimeout(hideTimer);
-      clearTimeout(delTimer);
-
-      // Mengganti isi stage agar hanya 1 chat per user yang muncul di layar
-      userStage.innerHTML = "";
-
-      const box = document.createElement("div");
-      box.className = "single-chat-box";
-
-      const head = document.createElement("div");
-      head.className = "chat-head-bar";
-
-      const identity = document.createElement("div");
-      identity.className = "user-identity";
-
-      const avaBox = document.createElement("div");
-      avaBox.className = "avatar-box";
-      avaBox.style.background = colorFromName(cleanName);
-
-      if (avatarUrl && /^https?:\/\//i.test(avatarUrl)) {
-        const img = document.createElement("img");
-        img.src = avatarUrl;
-        img.alt = cleanName;
-        img.onerror = () => {
-          avaBox.innerHTML = "";
-          avaBox.textContent = initial;
-        };
-        avaBox.appendChild(img);
-      } else {
-        avaBox.textContent = initial;
-      }
-
-      const nameEl = document.createElement("span");
-      nameEl.className = "username-label";
-      nameEl.textContent = `@${cleanName}`;
-
-      identity.appendChild(avaBox);
-      identity.appendChild(nameEl);
-
-      const right = document.createElement("div");
-      right.className = "head-right";
-
-      const timerEl = document.createElement("span");
-      timerEl.className = "u-timer";
-
-      right.appendChild(timerEl);
-      right.appendChild(createTikTokBadge());
-
-      head.appendChild(identity);
-      head.appendChild(right);
-
-      const msgEl = document.createElement("div");
-      msgEl.className = "u-msg";
-      msgEl.textContent = comment || "";
-
-      box.appendChild(head);
-      box.appendChild(msgEl);
-      userStage.appendChild(box);
-
-      if (autoHideChk.checked) {
-        const sec = Math.max(2, Math.min(60, parseInt(hideSecInput.value || "8", 10) || 8));
-        timerEl.textContent = `${sec}s`;
-        hideTimer = setTimeout(() => {
-          box.classList.add("hiding");
-          delTimer = setTimeout(() => {
-            showEmptyStage();
-          }, 350);
-        }, sec * 1000);
-      } else {
-        timerEl.textContent = "Stay";
-      }
-
-      playTone();
-    }
-
-    const statusPill = document.getElementById("statusPill");
-    const statusDetail = document.getElementById("statusDetail");
-    const wsState = document.getElementById("wsState");
-    let socket = null;
-    let reconnectTimer = null;
-
-    function initSocket() {
-      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-      socket = new WebSocket(`${protocol}//${location.host}`);
-
-      socket.addEventListener("open", () => {
-        wsState.textContent = "WebSocket: terhubung";
-      });
-      socket.addEventListener("close", () => {
-        wsState.textContent = "WebSocket: terputus, menyambung ulang...";
-        clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(initSocket, 2000);
-      });
-      socket.addEventListener("message", (ev) => {
-        const data = JSON.parse(ev.data);
-        if (data.type === "status") {
-          statusPill.textContent = (data.status || "DISCONNECTED").toUpperCase();
-          statusDetail.textContent = data.message || "";
-        } else if (data.type === "event") {
-          if (data.event === "chat") {
-            counts.chat += 1;
-            renderCounts();
-            showSingleUserChat(data.username, data.comment, data.avatarUrl || "");
-          } else if (data.event === "gift") {
-            counts.gift += data.repeatCount || 1;
-            renderCounts();
-          } else if (data.event === "like") {
-            counts.like += data.likeCount || 1;
-            renderCounts();
-          } else if (data.event === "follow_or_join") {
-            counts.follow += 1;
-            renderCounts();
-          } else if (data.event === "social") {
-            counts.share += 1;
-            renderCounts();
-          }
-        }
-      });
-    }
-
-    document.getElementById("connectBtn").addEventListener("click", () => {
-      updateObsLink();
-      if (!audioCtx) {
-        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
-      }
-      if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ action: "connect", username: usernameInput.value.trim() }));
-      }
-    });
-
-    document.getElementById("disconnectBtn").addEventListener("click", () => {
-      if (socket && socket.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ action: "disconnect" }));
-      }
-    });
-
-    initSocket();
-  </script>
-</body>
-</html>
+          <div class="chat-controls">
+            <div>
+              <label for="hideSecInput">Auto Hide (detik)</label>
+              <input id="hideSecInput" type="number" min="2" max="60" value="8" style="margin-bottom:0;" />
+            </div>
+            <div
