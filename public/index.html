@@ -3,115 +3,170 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAS JAT LIVE CONNECT — Chat Overlay</title>
+  <title>MAS JAT LIVE CONNECT — Dashboard</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; }
     body {
-      margin: 0;
       min-height: 100vh;
-      background: #0f1117;
+      background: #0b0e14;
       color: #f3f4f6;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       padding: 20px;
     }
-    .card {
+    .dashboard {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 800px) {
+      .dashboard { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: #141923;
+      border: 1px solid #262f40;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: #9ca3af; margin-bottom: 16px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+    input, select {
       width: 100%;
-      max-width: 520px;
-      background: #181c26;
-      border: 1px solid #2b3245;
-      border-radius: 12px;
-      padding: 22px;
-    }
-    h1 { margin: 0 0 4px; font-size: 20px; }
-    .sub { color: #9ca3af; font-size: 13px; margin-bottom: 18px; }
-    .row { display: flex; gap: 8px; margin-bottom: 14px; }
-    input {
-      flex: 1;
       padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #374151;
-      background: #0f1117;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #0d1118;
       color: #fff;
-      font-size: 14px;
+      font-size: 13px;
+      margin-bottom: 12px;
     }
+    .btn-row { display: flex; gap: 8px; margin-bottom: 14px; }
     button {
+      flex: 1;
       padding: 10px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: none;
       background: #2563eb;
       color: #fff;
-      font-weight: bold;
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
-      white-space: nowrap;
     }
     button:hover { background: #1d4ed8; }
-    .btn-stop { background: #374151; }
-    .btn-stop:hover { background: #4b5563; }
-    .status {
-      padding: 12px;
-      border-radius: 8px;
-      background: #11151f;
-      border: 1px solid #272e40;
-      margin-bottom: 14px;
-      font-size: 13px;
+    .btn-stop { background: #334155; flex: 0 0 auto; }
+    .btn-stop:hover { background: #475569; }
+    .status-box {
+      padding: 11px 12px;
+      border-radius: 9px;
+      background: #0d1118;
+      border: 1px solid #262f40;
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 12px;
     }
-    .obs-box {
-      background: #11151f;
-      border: 1px solid #272e40;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
+    .ws-info { font-size: 11.5px; color: #94a3b8; }
+
+    /* Area Chat di Dashboard */
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
     }
-    .obs-label {
-      display: block;
-      font-size: 12px;
-      color: #9ca3af;
-      margin-bottom: 6px;
-    }
-    .obs-url {
-      font-size: 12px;
-      color: #a7f3d0;
-      background: #0f1117;
-      border: 1px solid #272e40;
-      border-radius: 8px;
-      padding: 8px 10px;
-      word-break: break-all;
-      margin-bottom: 8px;
-    }
-    .log {
-      height: 170px;
+    .chat-header h2 { font-size: 16px; }
+    .chat-feed {
+      height: 460px;
       overflow-y: auto;
-      background: #0f1117;
-      border: 1px solid #272e40;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 12px;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid #262f40;
     }
-    .log p { margin: 0 0 6px; word-break: break-word; }
+
+    /* Tema 1: Dark Glass */
+    .theme-dark-glass {
+      background: #0d1118;
+    }
+    .theme-dark-glass .bubble {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 13px;
+    }
+    .theme-dark-glass .b-user { color: #38bdf8; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .theme-dark-glass .b-msg { font-size: 14px; line-height: 1.35; word-break: break-word; }
+
+    /* Tema 2: Light Clean */
+    .theme-light-clean {
+      background: #e2e8f0;
+    }
+    .theme-light-clean .bubble {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 10px 13px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+    .theme-light-clean .b-user { color: #0284c7; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .theme-light-clean .b-msg { font-size: 14px; line-height: 1.35; word-break: break-word; }
+
+    /* Tema 3: Neon Accent */
+    .theme-neon {
+      background: #090b12;
+    }
+    .theme-neon .bubble {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      border-radius: 12px;
+      padding: 10px 13px;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.14);
+    }
+    .theme-neon .b-user { color: #34d399; font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+    .theme-neon .b-msg { font-size: 14px; line-height: 1.35; word-break: break-word; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>MAS JAT LIVE CONNECT</h1>
-    <div class="sub">Fokus Chat TikTok LIVE ke Browser Source OBS</div>
+  <div class="dashboard">
+    <!-- Panel Kiri: Kontrol Koneksi & Tema -->
+    <div class="panel">
+      <h1>MAS JAT LIVE CONNECT</h1>
+      <div class="sub">Dashboard Chat WebSocket</div>
 
-    <div class="row">
+      <label for="usernameInput">Username TikTok LIVE</label>
       <input id="usernameInput" type="text" placeholder="@username_tiktok" />
-      <button id="connectBtn" type="button">Connect</button>
-      <button id="disconnectBtn" type="button" class="btn-stop">Stop</button>
+
+      <div class="btn-row">
+        <button id="connectBtn" type="button">Connect</button>
+        <button id="disconnectBtn" type="button" class="btn-stop">Stop</button>
+      </div>
+
+      <div id="statusBox" class="status-box">DISCONNECTED — Belum ada koneksi TikTok LIVE.</div>
+
+      <label for="themeSelect">Tema Chat</label>
+      <select id="themeSelect">
+        <option value="theme-dark-glass">Dark Glass</option>
+        <option value="theme-light-clean">Light Clean</option>
+        <option value="theme-neon">Neon Accent</option>
+      </select>
+
+      <div id="wsInfo" class="ws-info">WebSocket: menyambungkan...</div>
     </div>
 
-    <div id="statusBox" class="status">DISCONNECTED — Belum ada koneksi TikTok LIVE.</div>
-
-    <div class="obs-box">
-      <span class="obs-label">URL Overlay Chat untuk Browser Source OBS</span>
-      <div id="obsUrlBox" class="obs-url"></div>
-      <button id="copyObsBtn" type="button">Copy URL OBS</button>
+    <!-- Panel Kanan: Feed Chat Realtime -->
+    <div class="panel">
+      <div class="chat-header">
+        <h2>Live Chat</h2>
+        <span id="chatCount" class="ws-info">0 pesan</span>
+      </div>
+      <div id="chatFeed" class="chat-feed theme-dark-glass"></div>
     </div>
-
-    <div id="logBox" class="log"></div>
   </div>
 
   <script>
@@ -119,39 +174,43 @@
     const connectBtn = document.getElementById("connectBtn");
     const disconnectBtn = document.getElementById("disconnectBtn");
     const statusBox = document.getElementById("statusBox");
-    const obsUrlBox = document.getElementById("obsUrlBox");
-    const copyObsBtn = document.getElementById("copyObsBtn");
-    const logBox = document.getElementById("logBox");
+    const themeSelect = document.getElementById("themeSelect");
+    const wsInfo = document.getElementById("wsInfo");
+    const chatFeed = document.getElementById("chatFeed");
+    const chatCount = document.getElementById("chatCount");
 
     let socket = null;
     let reconnectTimer = null;
+    let totalChats = 0;
 
-    function updateObsUrl() {
-      const cleanUser = usernameInput.value.replace(/^@/, "").trim();
-      const url = new URL("/chat", location.origin);
-      if (cleanUser) {
-        url.searchParams.set("user", cleanUser);
-      }
-      obsUrlBox.textContent = url.toString();
-      return url.toString();
-    }
-
-    usernameInput.addEventListener("input", updateObsUrl);
-    updateObsUrl();
-
-    copyObsBtn.addEventListener("click", async () => {
-      const fullUrl = updateObsUrl();
-      try {
-        await navigator.clipboard.writeText(fullUrl);
-        copyObsBtn.textContent = "Tersalin!";
-        setTimeout(() => (copyObsBtn.textContent = "Copy URL OBS"), 1400);
-      } catch (_) {}
+    themeSelect.addEventListener("change", () => {
+      chatFeed.classList.remove("theme-dark-glass", "theme-light-clean", "theme-neon");
+      chatFeed.classList.add(themeSelect.value);
     });
 
-    function log(msg) {
-      const p = document.createElement("p");
-      p.textContent = msg;
-      logBox.prepend(p);
+    function appendChat(username, comment) {
+      totalChats += 1;
+      chatCount.textContent = `${totalChats} pesan`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      const userEl = document.createElement("div");
+      userEl.className = "b-user";
+      userEl.textContent = `@${username || "viewer"}`;
+
+      const msgEl = document.createElement("div");
+      msgEl.className = "b-msg";
+      msgEl.textContent = comment || "";
+
+      bubble.appendChild(userEl);
+      bubble.appendChild(msgEl);
+      chatFeed.appendChild(bubble);
+
+      while (chatFeed.children.length > 50) {
+        chatFeed.removeChild(chatFeed.firstChild);
+      }
+      chatFeed.scrollTop = chatFeed.scrollHeight;
     }
 
     function initSocket() {
@@ -159,11 +218,11 @@
       socket = new WebSocket(`${protocol}//${location.host}`);
 
       socket.addEventListener("open", () => {
-        log("[WS] Terhubung ke server WebSocket.");
+        wsInfo.textContent = "WebSocket: terhubung";
       });
 
       socket.addEventListener("close", () => {
-        log("[WS] Terputus, mencoba sambung ulang...");
+        wsInfo.textContent = "WebSocket: terputus, menyambung ulang...";
         clearTimeout(reconnectTimer);
         reconnectTimer = setTimeout(initSocket, 2000);
       });
@@ -172,22 +231,18 @@
         const data = JSON.parse(event.data);
         if (data.type === "status") {
           statusBox.textContent = `${data.status.toUpperCase()} — ${data.message}`;
-          log(`[STATUS] ${data.status.toUpperCase()}: ${data.message}`);
         } else if (data.type === "event" && data.event === "chat") {
-          log(`[CHAT] @${data.username}: ${data.comment}`);
+          appendChat(data.username, data.comment);
         }
       });
     }
 
     connectBtn.addEventListener("click", () => {
-      updateObsUrl();
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({
           action: "connect",
           username: usernameInput.value.trim()
         }));
-      } else {
-        log("[WS] Belum tersambung ke server.");
       }
     });
 
