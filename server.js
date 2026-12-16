@@ -16,6 +16,7 @@ const wss = new WebSocketServer({ server });
 
 const PORT = process.env.PORT || 3000;
 const SIGN_SERVER_URL = (process.env.SIGN_SERVER_URL || "").trim();
+const EULER_API_KEY = (process.env.EULER_API_KEY || "").trim();
 const PROXY_URL = (process.env.PROXY_URL || "").trim();
 
 app.use(express.static(path.join(__dirname, "public")));
@@ -83,19 +84,28 @@ function extractChatData(data = {}) {
   };
 }
 
+function cleanErrorMessage(err) {
+  const raw =
+    err && err.message
+      ? err.message
+      : typeof err === "string"
+        ? err
+        : "Gagal terhubung ke TikTok LIVE.";
+  const firstLine = String(raw).split("\n")[0].trim();
+  if (firstLine.includes("room_id") || firstLine.includes("SignProviderError") || firstLine.includes("Euler Stream")) {
+    return `${firstLine} — Cek akun sedang LIVE, atau pasang SIGN_SERVER_URL / EULER_API_KEY di Railway.`;
+  }
+  return firstLine || "Gagal terhubung ke TikTok LIVE.";
+}
+
 process.on("uncaughtException", (err) => {
-  const msg = err && err.message ? err.message : "Uncaught exception";
+  const msg = cleanErrorMessage(err);
   console.error("[UNCAUGHT_EXCEPTION]", msg);
   setStatusPayload("error", msg, activeUsername);
 });
 
 process.on("unhandledRejection", (reason) => {
-  const msg =
-    reason && reason.message
-      ? reason.message
-      : typeof reason === "string"
-        ? reason
-        : "Unhandled promise rejection";
+  const msg = cleanErrorMessage(reason);
   console.error("[UNHANDLED_REJECTION]", msg);
   setStatusPayload("error", msg, activeUsername);
 });
@@ -154,6 +164,13 @@ async function connectToTikTok(rawUsername) {
     };
   }
 
+  if (EULER_API_KEY) {
+    options.signProvider = {
+      ...(options.signProvider || {}),
+      eulerApiKey: EULER_API_KEY
+    };
+  }
+
   if (PROXY_URL) {
     options.requestOptions.proxy = PROXY_URL;
   }
@@ -177,7 +194,7 @@ async function connectToTikTok(rawUsername) {
   });
 
   conn.on("error", (err) => {
-    const msg = err && err.message ? err.message : "Terjadi error pada koneksi TikTok LIVE.";
+    const msg = cleanErrorMessage(err);
     console.error(`[ERROR] @${username}:`, msg);
     setStatusPayload("error", msg, username);
   });
@@ -200,10 +217,7 @@ async function connectToTikTok(rawUsername) {
   try {
     await withTimeout(conn.connect(), 15000, "Koneksi TikTok LIVE");
   } catch (err) {
-    const msg =
-      err && err.message
-        ? err.message
-        : "Gagal terhubung ke TikTok LIVE (pastikan akun sedang LIVE).";
+    const msg = cleanErrorMessage(err);
     console.error(`[CONNECT_FAIL] @${username}:`, msg);
     await cleanupConnection();
     setStatusPayload("error", msg, username);
