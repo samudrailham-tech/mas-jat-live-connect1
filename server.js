@@ -61,8 +61,8 @@ function pushRecentChat(item) {
   }
 }
 
-function extractChatData(data = {}) {
-  const username =
+function extractUsername(data = {}) {
+  const raw =
     data.uniqueId ||
     data.user?.uniqueId ||
     data.sender?.uniqueId ||
@@ -70,7 +70,11 @@ function extractChatData(data = {}) {
     data.user?.nickname ||
     data.nickname ||
     "unknown_user";
+  return String(raw).replace(/^@/, "").trim() || "unknown_user";
+}
 
+function extractChatData(data = {}) {
+  const username = extractUsername(data);
   const comment =
     data.comment ??
     data.text ??
@@ -79,7 +83,7 @@ function extractChatData(data = {}) {
     "";
 
   return {
-    username: String(username).replace(/^@/, "").trim() || "unknown_user",
+    username,
     comment: String(comment)
   };
 }
@@ -92,7 +96,11 @@ function cleanErrorMessage(err) {
         ? err
         : "Gagal terhubung ke TikTok LIVE.";
   const firstLine = String(raw).split("\n")[0].trim();
-  if (firstLine.includes("room_id") || firstLine.includes("SignProviderError") || firstLine.includes("Euler Stream")) {
+  if (
+    firstLine.includes("room_id") ||
+    firstLine.includes("SignProviderError") ||
+    firstLine.includes("Euler Stream")
+  ) {
     return `${firstLine} — Cek akun sedang LIVE, atau pasang SIGN_SERVER_URL / EULER_API_KEY di Railway.`;
   }
   return firstLine || "Gagal terhubung ke TikTok LIVE.";
@@ -212,6 +220,73 @@ async function connectToTikTok(rawUsername) {
     };
     pushRecentChat(chatPayload);
     broadcast(chatPayload);
+  });
+
+  conn.on("gift", (data) => {
+    const user = extractUsername(data);
+    const giftType = data.giftType;
+    const repeatEnd = data.repeatEnd;
+    const repeatCount = Number(data.repeatCount || data.gift?.repeat_count || 1) || 1;
+    const giftName = data.giftName || data.extendedGift?.name || "Gift";
+
+    // Untuk streak gift, hitung saat streak selesai (atau non-streak langsung)
+    if (giftType === 1 && !repeatEnd) return;
+
+    console.log(`[GIFT] @${user} mengirim ${giftName} x${repeatCount}`);
+    broadcast({
+      type: "event",
+      event: "gift",
+      username: user,
+      giftName,
+      repeatCount
+    });
+  });
+
+  conn.on("like", (data) => {
+    const user = extractUsername(data);
+    const likeCount = Number(data.likeCount || data.totalLikeCount || 1) || 1;
+    console.log(`[LIKE] @${user} (+${likeCount})`);
+    broadcast({
+      type: "event",
+      event: "like",
+      username: user,
+      likeCount
+    });
+  });
+
+  conn.on("follow", (data) => {
+    const user = extractUsername(data);
+    console.log(`[FOLLOW] @${user}`);
+    broadcast({
+      type: "event",
+      event: "follow_or_join",
+      subEvent: "follow",
+      username: user
+    });
+  });
+
+  conn.on("member", (data) => {
+    const user = extractUsername(data);
+    console.log(`[JOIN] @${user}`);
+    broadcast({
+      type: "event",
+      event: "follow_or_join",
+      subEvent: "join",
+      username: user
+    });
+  });
+
+  conn.on("social", (data) => {
+    const user = extractUsername(data);
+    const displayType = String(data.displayType || "");
+    if (displayType.toLowerCase().includes("share") || displayType.includes("shared")) {
+      console.log(`[SHARE] @${user}`);
+      broadcast({
+        type: "event",
+        event: "social",
+        username: user
+      });
+    }
   });
 
   try {
