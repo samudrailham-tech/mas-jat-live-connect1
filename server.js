@@ -60,6 +60,29 @@ function pushRecentChat(item) {
   }
 }
 
+function extractChatData(data = {}) {
+  const username =
+    data.uniqueId ||
+    data.user?.uniqueId ||
+    data.sender?.uniqueId ||
+    data.common?.uniqueId ||
+    data.user?.nickname ||
+    data.nickname ||
+    "unknown_user";
+
+  const comment =
+    data.comment ??
+    data.text ??
+    data.content ??
+    data.message ??
+    "";
+
+  return {
+    username: String(username).replace(/^@/, "").trim() || "unknown_user",
+    comment: String(comment)
+  };
+}
+
 process.on("uncaughtException", (err) => {
   const msg = err && err.message ? err.message : "Uncaught exception";
   console.error("[UNCAUGHT_EXCEPTION]", msg);
@@ -160,12 +183,15 @@ async function connectToTikTok(rawUsername) {
   });
 
   conn.on("chat", (data) => {
-    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
+    const parsed = extractChatData(data);
+    console.log(`[CHAT] @${parsed.username}: ${parsed.comment}`);
+    if (!parsed.comment) return;
+
     const chatPayload = {
       type: "event",
       event: "chat",
-      username: user,
-      comment: data.comment || ""
+      username: parsed.username,
+      comment: parsed.comment
     };
     pushRecentChat(chatPayload);
     broadcast(chatPayload);
