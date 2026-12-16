@@ -24,6 +24,15 @@ function broadcast(payload) {
   });
 }
 
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timeout setelah ${ms / 1000} detik.`)), ms)
+    )
+  ]);
+}
+
 async function connectToTikTok(rawUsername) {
   const username = (rawUsername || "").replace(/^@/, "").trim();
   if (!username) {
@@ -39,6 +48,8 @@ async function connectToTikTok(rawUsername) {
   }
 
   activeUsername = username;
+  console.log(`[CONNECT] Mencoba menyambungkan ke @${username}...`);
+
   broadcast({
     type: "status",
     status: "connecting",
@@ -50,12 +61,13 @@ async function connectToTikTok(rawUsername) {
     enableExtendedGiftInfo: true,
     processInitialData: false,
     requestOptions: {
-      timeout: 15000
+      timeout: 12000
     }
   });
   tiktokConnection = connection;
 
   connection.on("connected", (state) => {
+    console.log(`[CONNECTED] @${username} (roomId: ${state.roomId})`);
     broadcast({
       type: "status",
       status: "connected",
@@ -66,6 +78,7 @@ async function connectToTikTok(rawUsername) {
   });
 
   connection.on("disconnected", () => {
+    console.log(`[DISCONNECTED] @${username}`);
     broadcast({
       type: "status",
       status: "disconnected",
@@ -75,6 +88,7 @@ async function connectToTikTok(rawUsername) {
   });
 
   connection.on("streamEnd", () => {
+    console.log(`[STREAM END] @${username}`);
     broadcast({
       type: "status",
       status: "disconnected",
@@ -84,11 +98,13 @@ async function connectToTikTok(rawUsername) {
   });
 
   connection.on("error", (err) => {
+    const msg = err && err.message ? err.message : "Gagal terhubung ke TikTok LIVE.";
+    console.error(`[ERROR] @${username}:`, msg);
     broadcast({
       type: "status",
       status: "error",
       username,
-      message: err && err.message ? err.message : "Gagal terhubung ke TikTok LIVE."
+      message: msg
     });
   });
 
@@ -138,13 +154,21 @@ async function connectToTikTok(rawUsername) {
   });
 
   try {
-    await connection.connect();
+    await withTimeout(connection.connect(), 15000, "Koneksi TikTok LIVE");
   } catch (err) {
+    const msg = err && err.message ? err.message : "Tidak dapat menyambung (pastikan akun sedang LIVE).";
+    console.error(`[CONNECT FAILED] @${username}:`, msg);
+    try {
+      await connection.disconnect();
+    } catch (_) {}
+    if (tiktokConnection === connection) {
+      tiktokConnection = null;
+    }
     broadcast({
       type: "status",
       status: "error",
       username,
-      message: err && err.message ? err.message : "Tidak dapat menyambung (pastikan akun sedang LIVE)."
+      message: msg
     });
   }
 }
