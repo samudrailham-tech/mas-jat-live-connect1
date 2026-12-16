@@ -2,7 +2,13 @@ const path = require("path");
 const http = require("http");
 const express = require("express");
 const { WebSocketServer } = require("ws");
-const { WebcastPushConnection } = require("tiktok-live-connector");
+const tiktokLib = require("tiktok-live-connector");
+
+// Mendukung tiktok-live-connector v2+ (TikTokLiveConnection) dan v1 (WebcastPushConnection)
+const TikTokConnectionClass =
+  tiktokLib.TikTokLiveConnection ||
+  tiktokLib.WebcastPushConnection ||
+  (tiktokLib.default && (tiktokLib.default.TikTokLiveConnection || tiktokLib.default.WebcastPushConnection));
 
 const app = express();
 const server = http.createServer(app);
@@ -42,7 +48,6 @@ function setStatusPayload(status, message, username = activeUsername) {
   broadcast(currentStatus);
 }
 
-// Cegah proses Node.js crash & memutus WebSocket saat ada error internal library
 process.on("uncaughtException", (err) => {
   const msg = err && err.message ? err.message : "Uncaught exception";
   console.error("[UNCAUGHT_EXCEPTION]", msg);
@@ -84,6 +89,11 @@ async function connectToTikTok(rawUsername) {
     return;
   }
 
+  if (!TikTokConnectionClass) {
+    setStatusPayload("error", "Library TikTokLiveConnection tidak ditemukan.", username);
+    return;
+  }
+
   await cleanupConnection();
   activeUsername = username;
 
@@ -108,7 +118,7 @@ async function connectToTikTok(rawUsername) {
     options.requestOptions.proxy = PROXY_URL;
   }
 
-  const conn = new WebcastPushConnection(username, options);
+  const conn = new TikTokConnectionClass(username, options);
   tiktokConnection = conn;
 
   conn.on("connected", (state) => {
@@ -133,47 +143,52 @@ async function connectToTikTok(rawUsername) {
   });
 
   conn.on("chat", (data) => {
+    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
     broadcast({
       type: "event",
       event: "chat",
-      username: data.uniqueId,
+      username: user,
       comment: data.comment
     });
   });
 
   conn.on("gift", (data) => {
+    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
     broadcast({
       type: "event",
       event: "gift",
-      username: data.uniqueId,
-      giftName: data.giftName,
+      username: user,
+      giftName: data.giftName || (data.giftDetails && data.giftDetails.giftName) || "Gift",
       repeatCount: data.repeatCount || 1
     });
   });
 
   conn.on("like", (data) => {
+    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
     broadcast({
       type: "event",
       event: "like",
-      username: data.uniqueId,
+      username: user,
       likeCount: data.likeCount || 1
     });
   });
 
   conn.on("member", (data) => {
+    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
     broadcast({
       type: "event",
       event: "follow_or_join",
-      username: data.uniqueId
+      username: user
     });
   });
 
   conn.on("social", (data) => {
+    const user = data.uniqueId || (data.user && data.user.uniqueId) || "viewer";
     broadcast({
       type: "event",
       event: "social",
       displayType: data.displayType,
-      username: data.uniqueId
+      username: user
     });
   });
 
@@ -210,6 +225,4 @@ wss.on("connection", (ws) => {
 
 server.listen(PORT, () => {
   console.log(`MAS JAT LIVE CONNECT berjalan di port ${PORT}`);
-  if (SIGN_SERVER_URL) console.log(`[CONFIG] Custom SIGN_SERVER_URL aktif`);
-  if (PROXY_URL) console.log(`[CONFIG] Custom PROXY_URL aktif`);
 });
