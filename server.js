@@ -10,7 +10,6 @@ const wss = new WebSocketServer({ server });
 
 const PORT = process.env.PORT || 3000;
 
-// Menyajikan file statis dari folder public (halaman web)
 app.use(express.static(path.join(__dirname, "public")));
 
 let tiktokConnection = null;
@@ -32,7 +31,6 @@ async function connectToTikTok(rawUsername) {
     return;
   }
 
-  // Tutup koneksi lama jika ada
   if (tiktokConnection) {
     try {
       await tiktokConnection.disconnect();
@@ -48,7 +46,13 @@ async function connectToTikTok(rawUsername) {
     message: `Menghubungkan ke @${username}...`
   });
 
-  const connection = new WebcastPushConnection(username);
+  const connection = new WebcastPushConnection(username, {
+    enableExtendedGiftInfo: true,
+    processInitialData: false,
+    requestOptions: {
+      timeout: 15000
+    }
+  });
   tiktokConnection = connection;
 
   connection.on("connected", (state) => {
