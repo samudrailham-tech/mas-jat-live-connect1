@@ -12,8 +12,14 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, "public")));
 
+// URL overlay chat khusus untuk Browser Source OBS
+app.get("/chat", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "chat.html"));
+});
+
 let tiktokConnection = null;
 let activeUsername = "";
+let recentChats = [];
 
 function broadcast(payload) {
   const message = JSON.stringify(payload);
@@ -22,6 +28,13 @@ function broadcast(payload) {
       client.send(message);
     }
   });
+}
+
+function pushRecentChat(item) {
+  recentChats.push(item);
+  if (recentChats.length > 30) {
+    recentChats.shift();
+  }
 }
 
 function withTimeout(promise, ms, label) {
@@ -40,6 +53,10 @@ async function connectToTikTok(rawUsername) {
     return;
   }
 
+  if (tiktokConnection && activeUsername === username) {
+    return;
+  }
+
   if (tiktokConnection) {
     try {
       await tiktokConnection.disconnect();
@@ -48,6 +65,7 @@ async function connectToTikTok(rawUsername) {
   }
 
   activeUsername = username;
+  recentChats = [];
   console.log(`[CONNECT] Mencoba menyambungkan ke @${username}...`);
 
   broadcast({
@@ -109,12 +127,14 @@ async function connectToTikTok(rawUsername) {
   });
 
   connection.on("chat", (data) => {
-    broadcast({
+    const chatPayload = {
       type: "event",
       event: "chat",
       username: data.uniqueId,
       comment: data.comment
-    });
+    };
+    pushRecentChat(chatPayload);
+    broadcast(chatPayload);
   });
 
   connection.on("gift", (data) => {
@@ -185,6 +205,12 @@ wss.on("connection", (ws) => {
     })
   );
 
+  recentChats.forEach((item) => {
+    if (ws.readyState === 1) {
+      ws.send(JSON.stringify(item));
+    }
+  });
+
   ws.on("message", (raw) => {
     try {
       const data = JSON.parse(raw.toString());
@@ -194,6 +220,7 @@ wss.on("connection", (ws) => {
         tiktokConnection.disconnect();
         tiktokConnection = null;
         activeUsername = "";
+        recentChats = [];
         broadcast({
           type: "status",
           status: "disconnected",
