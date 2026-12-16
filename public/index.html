@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAS JAT LIVE CONNECT</title>
+  <title>MAS JAT LIVE CONNECT — Chat Overlay</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body {
@@ -18,7 +18,7 @@
     }
     .card {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: #181c26;
       border: 1px solid #2b3245;
       border-radius: 12px;
@@ -44,6 +44,7 @@
       color: #fff;
       font-weight: bold;
       cursor: pointer;
+      white-space: nowrap;
     }
     button:hover { background: #1d4ed8; }
     .btn-stop { background: #374151; }
@@ -55,7 +56,29 @@
       border: 1px solid #272e40;
       margin-bottom: 14px;
       font-size: 13px;
-      line-height: 1.45;
+    }
+    .obs-box {
+      background: #11151f;
+      border: 1px solid #272e40;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .obs-label {
+      display: block;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+    .obs-url {
+      font-size: 12px;
+      color: #a7f3d0;
+      background: #0f1117;
+      border: 1px solid #272e40;
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+      margin-bottom: 8px;
     }
     .log {
       height: 170px;
@@ -72,7 +95,7 @@
 <body>
   <div class="card">
     <h1>MAS JAT LIVE CONNECT</h1>
-    <div class="sub">Revisi Konektor TikTok LIVE & WebSocket</div>
+    <div class="sub">Fokus Chat TikTok LIVE ke Browser Source OBS</div>
 
     <div class="row">
       <input id="usernameInput" type="text" placeholder="@username_tiktok" />
@@ -81,6 +104,13 @@
     </div>
 
     <div id="statusBox" class="status">DISCONNECTED — Belum ada koneksi TikTok LIVE.</div>
+
+    <div class="obs-box">
+      <span class="obs-label">URL Overlay Chat untuk Browser Source OBS</span>
+      <div id="obsUrlBox" class="obs-url"></div>
+      <button id="copyObsBtn" type="button">Copy URL OBS</button>
+    </div>
+
     <div id="logBox" class="log"></div>
   </div>
 
@@ -89,10 +119,34 @@
     const connectBtn = document.getElementById("connectBtn");
     const disconnectBtn = document.getElementById("disconnectBtn");
     const statusBox = document.getElementById("statusBox");
+    const obsUrlBox = document.getElementById("obsUrlBox");
+    const copyObsBtn = document.getElementById("copyObsBtn");
     const logBox = document.getElementById("logBox");
 
     let socket = null;
     let reconnectTimer = null;
+
+    function updateObsUrl() {
+      const cleanUser = usernameInput.value.replace(/^@/, "").trim();
+      const url = new URL("/chat", location.origin);
+      if (cleanUser) {
+        url.searchParams.set("user", cleanUser);
+      }
+      obsUrlBox.textContent = url.toString();
+      return url.toString();
+    }
+
+    usernameInput.addEventListener("input", updateObsUrl);
+    updateObsUrl();
+
+    copyObsBtn.addEventListener("click", async () => {
+      const fullUrl = updateObsUrl();
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        copyObsBtn.textContent = "Tersalin!";
+        setTimeout(() => (copyObsBtn.textContent = "Copy URL OBS"), 1400);
+      } catch (_) {}
+    });
 
     function log(msg) {
       const p = document.createElement("p");
@@ -114,30 +168,19 @@
         reconnectTimer = setTimeout(initSocket, 2000);
       });
 
-      socket.addEventListener("error", () => {
-        log("[WS] Gagal terhubung ke server.");
-      });
-
       socket.addEventListener("message", (event) => {
         const data = JSON.parse(event.data);
         if (data.type === "status") {
           statusBox.textContent = `${data.status.toUpperCase()} — ${data.message}`;
           log(`[STATUS] ${data.status.toUpperCase()}: ${data.message}`);
-        } else if (data.type === "event") {
-          if (data.event === "chat") {
-            log(`[CHAT] @${data.username}: ${data.comment}`);
-          } else if (data.event === "gift") {
-            log(`[GIFT] @${data.username} mengirim ${data.giftName} x${data.repeatCount}`);
-          } else if (data.event === "like") {
-            log(`[LIKE] @${data.username} (+${data.likeCount})`);
-          } else {
-            log(`[EVENT] ${data.event} dari @${data.username || "-"}`);
-          }
+        } else if (data.type === "event" && data.event === "chat") {
+          log(`[CHAT] @${data.username}: ${data.comment}`);
         }
       });
     }
 
     connectBtn.addEventListener("click", () => {
+      updateObsUrl();
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({
           action: "connect",
