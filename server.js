@@ -73,8 +73,20 @@ function extractUsername(data = {}) {
   return String(raw).replace(/^@/, "").trim() || "unknown_user";
 }
 
+function extractAvatarUrl(data = {}) {
+  const urls =
+    data.profilePictureUrl ||
+    data.user?.profilePicture?.url?.[0] ||
+    data.user?.profilePictureUrl ||
+    data.user?.avatarThumb?.urlList?.[0] ||
+    data.sender?.profilePictureUrl ||
+    "";
+  return typeof urls === "string" && /^https?:\/\//i.test(urls) ? urls : "";
+}
+
 function extractChatData(data = {}) {
   const username = extractUsername(data);
+  const avatarUrl = extractAvatarUrl(data);
   const comment =
     data.comment ??
     data.text ??
@@ -84,6 +96,7 @@ function extractChatData(data = {}) {
 
   return {
     username,
+    avatarUrl,
     comment: String(comment)
   };
 }
@@ -216,6 +229,7 @@ async function connectToTikTok(rawUsername) {
       type: "event",
       event: "chat",
       username: parsed.username,
+      avatarUrl: parsed.avatarUrl,
       comment: parsed.comment
     };
     pushRecentChat(chatPayload);
@@ -229,7 +243,6 @@ async function connectToTikTok(rawUsername) {
     const repeatCount = Number(data.repeatCount || data.gift?.repeat_count || 1) || 1;
     const giftName = data.giftName || data.extendedGift?.name || "Gift";
 
-    // Untuk streak gift, hitung saat streak selesai (atau non-streak langsung)
     if (giftType === 1 && !repeatEnd) return;
 
     console.log(`[GIFT] @${user} mengirim ${giftName} x${repeatCount}`);
